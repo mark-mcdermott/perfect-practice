@@ -1,0 +1,104 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { currentLesson, lessons, phaseNames, type Lesson } from '../server/lessons';
+
+type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: number; note: string; practicedAt: string };
+type Progress = { lessonId: string; checked: number[]; completedAt: string | null };
+type Data = { user: { name: string; email: string }; entries: Entry[]; progress: Progress[]; lessons: Lesson[] };
+
+function Brand() { return <div className="brand"><div className="piano-mark" aria-hidden="true"><i/><i/><i/><i/><i/></div><strong>Jazz<br/>Practice</strong><small>Play · Learn · Improvise</small></div>; }
+
+function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
+  const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError(''); setBusy(true);
+    try {
+      const response = await fetch('/api/auth/sign-in/email', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password, callbackURL: '/' }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || result.error?.message || 'We could not sign you in. Try again.');
+      onSignedIn();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not connect. Check your setup and try again.'); }
+    finally { setBusy(false); }
+  }
+  return <main className="auth-page"><Brand/><div className="auth-card"><p className="eyebrow">PRIVATE PRACTICE ROOM</p><h1>Make room for music.</h1><p className="auth-copy">Sign in to your private practice journal and lesson progress.</p>
+    <form onSubmit={submit}><label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required /></label><label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
+      {error && <div className="form-error" role="alert">{error}</div>}<button className="button primary full" disabled={busy}>{busy ? 'One moment…' : 'Log in'} <span>→</span></button>
+    </form><p className="auth-foot">15 minutes is enough to begin.</p></div></main>;
+}
+
+function Staff({ type }: { type: 'treble' | 'bass' | 'triad' }) {
+  if (type === 'triad') return <div className="staff triad"><div className="staff-lines"/><span className="whole-note n1"/><span className="whole-note n2"/><span className="whole-note n3"/><em>C – E – G</em></div>;
+  return <div className={`staff ${type}`}><div className="staff-lines"/><b>{type === 'treble' ? '𝄞' : '𝄢'}</b><span className="note n1"/><span className="note n2"/><span className="note n3"/><span className="note n4"/><span className="note n5"/><em>{type === 'treble' ? 'F　A　C　E' : 'G　B　D　F　A'}</em></div>;
+}
+
+function App() {
+  const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Practice'); const [notice, setNotice] = useState('');
+  const [expanded, setExpanded] = useState(false); const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selectedLesson, setSelectedLesson] = useState(currentLesson.id);
+  const lesson = lessons.find((item) => item.id === selectedLesson) ?? currentLesson;
+  const progress = data?.progress.find((item) => item.lessonId === lesson.id);
+  const checked = progress?.checked ?? [];
+  const completedLessons = data?.progress.filter((item) => item.completedAt).length ?? 0;
+  const totalMinutes = data?.entries.reduce((sum, item) => sum + item.minutes, 0) ?? 0;
+  const statsDays = useMemo(() => new Set(data?.entries.map((item) => new Date(item.practicedAt).toDateString())).size, [data]);
+  const weeklyMinutes = useMemo(() => {
+    const now = new Date(); const monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    return Array.from({ length: 7 }, (_, day) => (data?.entries ?? []).filter((entry) => { const date = new Date(entry.practicedAt); return date >= new Date(monday.getTime() + day * 86_400_000) && date < new Date(monday.getTime() + (day + 1) * 86_400_000); }).reduce((sum, entry) => sum + entry.minutes, 0));
+  }, [data]);
+  async function loadData() {
+    setLoading(true); setError('');
+    try { const response = await fetch('/api/practice'); const json = await response.json(); if (response.status === 401) { setData(null); setError(''); } else if (!response.ok) throw new Error(json.error || 'Could not load your practice data.'); else { setData(json); setError(''); } }
+    catch (caught) { setData(null); setError(caught instanceof Error ? caught.message : 'Practice setup needs attention.'); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void loadData(); }, []);
+  useEffect(() => { setTimer(lesson.duration * 60); setRunning(false); }, [lesson.id]);
+  useEffect(() => { if (!running) return; const tick = window.setInterval(() => setTimer((value) => { if (value <= 1) { setRunning(false); setNotice('Beautiful work. Your 15 minutes are up.'); return 0; } return value - 1; }), 1000); return () => window.clearInterval(tick); }, [running]);
+  async function toggleStep(index: number) {
+    if (!data) return; const next = checked.includes(index) ? checked.filter((item) => item !== index) : [...checked, index].sort((a, b) => a - b);
+    setData({ ...data, progress: [...data.progress.filter((item) => item.lessonId !== lesson.id), { lessonId: lesson.id, checked: next, completedAt: next.length >= lesson.steps.length ? new Date().toISOString() : null }] });
+    const response = await fetch('/api/practice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: lesson.id, checked: next }) });
+    if (!response.ok) { setNotice('Could not save that change. Check your connection.'); void loadData(); }
+    else if (next.length === lesson.steps.length) { setNotice('Lesson complete. Nice, steady work.'); void loadData(); }
+  }
+  async function signOut() { await fetch('/api/auth/sign-out', { method: 'POST' }); setData(null); }
+  function navigate(label: string) {
+    setView(label);
+    if (label === 'Settings') { setSettingsOpen(true); return; }
+    if (label === 'Curriculum') setExpanded(true);
+    const target = label === 'Practice' ? 'top' : label === 'Curriculum' ? 'curriculum' : label === 'Repertoire' ? 'repertoire' : label === 'Progress' ? 'progress' : '';
+    if (target === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 10);
+  }
+  if (loading) return <div className="loading-screen"><Brand/><span className="loading-dot"/>Getting your practice room ready…</div>;
+  if (!data) return <><AuthScreen onSignedIn={() => void loadData()}/>{error && <aside className="setup-toast" role="status">{error}</aside>}</>;
+  const firstName = data.user.name.split(' ')[0] || 'Musician';
+  const displayEntries = data.entries.slice(0, 3);
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const phaseCompleted = (phase: number) => data.progress.filter((p) => p.completedAt && lessons.find((l) => l.id === p.lessonId)?.phase === phase).length;
+  return <div className="app-shell">
+    <aside className="sidebar"><Brand/><nav aria-label="Main navigation">{[['⌂', 'Practice'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span>{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
+    <main className="main-content">
+      <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>
+      <div className="dashboard"><section className="lesson-column">
+        <div className="lesson-heading"><div className="lesson-select-row"><span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span><label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div><h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>
+        <div className="lesson-work"><div className="notation"><div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div><div className="notation-panel"><h3>Bass clef</h3><Staff type="bass"/></div><div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div></div><div className="timer-panel"><div className="timer-ring"><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button><button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button></div></div>
+        {expanded && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p><div className="time-split"><span><b>3 min</b> geography + scale</span><span><b>2 min</b> clef reading</span><span><b>3 min</b> scale</span><span><b>4 min</b> triad</span><span><b>3 min</b> listening</span></div></div>}
+        <section className="checklist card"><div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div><ul>{lesson.steps.map((step, index) => <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}</section>
+      </section>
+      <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
+      <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
+      </aside>
+      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map((entry, index) => <div className="journal-row" key={entry.id}><time>{index === 0 ? today : new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span><em>{index === 0 ? 'Felt good!' : index === 1 ? 'Smooth scales.' : 'Keep going…'}</em></div>) : <div className="empty-journal"><span>♫</span><p>Your first practice is waiting.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => { setExpanded(true); navigate('Curriculum'); }}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
+      <section className="quote-banner"><b>“</b><em>Consistency over intensity. Your 15 minutes count.</em><span>— Jazz Practice</span><div className="quote-staff" aria-hidden="true"/></section>
+      </div>
+    </main>
+    {settingsOpen && <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}><section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" aria-label="Close settings" onClick={() => setSettingsOpen(false)}>×</button><p className="eyebrow">YOUR ACCOUNT</p><h2 id="settings-title">Practice stays yours.</h2><p>Your practice journal and lesson progress are saved privately to this account.</p><div className="account-detail"><small>Signed in as</small><strong>{data.user.name}</strong><span>{data.user.email}</span></div><button className="button outline full" onClick={() => void signOut()}>Log out</button></section></div>}
+  </div>;
+}
+
+export default App;
