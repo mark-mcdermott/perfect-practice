@@ -7,9 +7,12 @@ const handle: APIRoute = async ({ request }) => {
   if (path.startsWith('/sign-up')) return Response.json({ message: 'Public account creation is disabled.' }, { status: 404 });
   if (request.method === 'POST' && path === '/sign-in/email') {
     const body = await request.clone().json().catch(() => null);
-    await provisionAdmin(body?.email, body?.password).catch((error: unknown) => {
-      console.error('The configured admin account could not be provisioned.', error);
-    });
+    try {
+      await provisionAdmin(body?.email, body?.password);
+    } catch {
+      console.error('The configured admin account could not be provisioned.');
+      return Response.json({ message: 'Account setup failed. Please try again later.' }, { status: 503 });
+    }
   }
   return getAuth().handler(request);
 };

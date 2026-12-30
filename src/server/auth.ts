@@ -14,7 +14,8 @@ export function getAuth() {
     database: drizzleAdapter(getDb(), { provider: 'pg', schema }),
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
-    advanced: { database: { generateId: 'uuid' } },
+    // Our text primary keys have no database default. Supply IDs before insertion.
+    advanced: { database: { generateId: () => crypto.randomUUID() } },
   });
 }
 
