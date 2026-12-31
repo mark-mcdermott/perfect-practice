@@ -1,3 +1,4 @@
+import { plans } from './sections';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { currentLesson, lessons, phaseNames, type Lesson } from '../server/lessons';
 
@@ -34,13 +35,12 @@ function Staff({ type }: { type: 'treble' | 'bass' | 'triad' }) {
   return <div className={`staff ${type}`}><div className="staff-lines"/><b>{type === 'treble' ? '𝄞' : '𝄢'}</b><span className="note n1"/><span className="note n2"/><span className="note n3"/><span className="note n4"/><span className="note n5"/><em>{type === 'treble' ? 'F　A　C　E' : 'G　B　D　F　A'}</em></div>;
 }
 
-const schedule = [
-  { minutes: 3, label: 'geography + scale', color: '#d9b994' },
-  { minutes: 2, label: 'clef reading', color: '#92603e' },
-  { minutes: 3, label: 'scale', color: '#c4976e' },
-  { minutes: 4, label: 'triad', color: '#67412e' },
-  { minutes: 3, label: 'listening', color: '#aa7952' },
-];
+const durations = [3, 2, 3, 4, 3];
+const browns = ['#e0c4a2', '#c49b74', '#a47550', '#805335', '#543320'];
+const schedule = durations.map((minutes, index) => ({
+  minutes, color: browns[index],
+  start: durations.slice(index).reduce((sum, value) => sum + value * 60, 0),
+}));
 
 function timerBackground(remaining: number) {
   const total = schedule.reduce((sum, part) => sum + part.minutes, 0);
@@ -53,11 +53,11 @@ function timerBackground(remaining: number) {
   return `conic-gradient(var(--wine) 0 ${elapsed}%, transparent 0), conic-gradient(${sections.join(', ')})`;
 }
 
-function PracticeSchedule() {
+function PracticeSchedule({ lessonId }: { lessonId: string }) {
   return (
     <ol className="time-split" aria-label="Practice schedule">
-      {schedule.map(({ minutes, label }) => (
-        <li key={label}><b>{minutes} min</b> {label}</li>
+      {schedule.map(({ minutes }, index) => (
+        <li key={index}><b>{minutes} min</b> {plans[lessonId][index][0]}</li>
       ))}
     </ol>
   );
@@ -65,6 +65,7 @@ function PracticeSchedule() {
 
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  const [restart, setRestart] = useState(0);
   const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Dashboard'); const [notice, setNotice] = useState('');
   const [expanded, setExpanded] = useState(false); const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedLesson, setSelectedLesson] = useState(currentLesson.id);
@@ -95,7 +96,7 @@ function App() {
   }, []);
   useEffect(() => { void loadData(); }, []);
   useEffect(() => { setTimer(lesson.duration * 60); setRunning(false); }, [lesson.id]);
-  useEffect(() => { if (!running) return; const tick = window.setInterval(() => setTimer((value) => { if (value <= 1) { setRunning(false); setNotice('Beautiful work. Your 15 minutes are up.'); return 0; } return value - 1; }), 1000); return () => window.clearInterval(tick); }, [running]);
+  useEffect(() => { if (!running) return; const tick = window.setInterval(() => setTimer((value) => { if (value <= 1) { setRunning(false); setNotice('Beautiful work. Your 15 minutes are up.'); return 0; } return value - 1; }), 1000); return () => window.clearInterval(tick); }, [running, restart]);
   async function toggleStep(index: number) {
     if (!data) return; const next = checked.includes(index) ? checked.filter((item) => item !== index) : [...checked, index].sort((a, b) => a - b);
     setData({ ...data, progress: [...data.progress.filter((item) => item.lessonId !== lesson.id), { lessonId: lesson.id, checked: next, completedAt: next.length >= lesson.steps.length ? new Date().toISOString() : null }] });
@@ -117,6 +118,19 @@ function App() {
     requestAnimationFrame(() => document.getElementById(label.toLowerCase())?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }
   const isToday = view === 'Today';
+  const activeLesson = isToday && running;
+  const sectionIndex = schedule.findIndex(({ start, minutes }, index) =>
+    timer > start - minutes * 60 || index === schedule.length - 1);
+  const section = schedule[sectionIndex];
+  const [label, instruction, indices = [sectionIndex]] = plans[lesson.id][sectionIndex];
+  const showClefs = lesson.id === 'keyboard-geography' && sectionIndex === 1;
+  const showTriad = lesson.id === 'keyboard-geography' && sectionIndex === 3;
+  function resetTimer(whole: boolean) {
+    if (whole) setRunning(false);
+    setTimer(whole ? lesson.duration * 60 : section.start);
+    setRestart(value => value + 1);
+    setNotice('');
+  }
   if (loading) return <div className="loading-screen"><Brand/><span className="loading-dot"/>Getting your practice room ready…</div>;
   if (!data) return <><AuthScreen onSignedIn={() => void loadData()}/>{error && <aside className="setup-toast" role="status">{error}</aside>}</>;
   const firstName = data.user.name.split(' ')[0] || 'Musician';
@@ -128,13 +142,30 @@ function App() {
     <main className="main-content">
       {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
-        {isToday && <header className="today-header"><h1>Today</h1></header>}
-        <div className="lesson-heading"><div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div><h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>
-        <div className="lesson-work"><div className="notation"><div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div><div className="notation-panel"><h3>Bass clef</h3><Staff type="bass"/></div><div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div></div><div className="timer-panel"><div className="timer-ring" style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button>{!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
-          {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule />}
+        {isToday && <header className="today-header"><h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
+        {activeLesson ? (
+          <div className="lesson-heading section-guide">{instruction}</div>
+        ) : <div className="lesson-heading"><div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div><h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
+        <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (
+          <div className="notation">
+            {(!activeLesson || showClefs) && <>
+              <div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div>
+              <div className="notation-panel"><h3>Bass clef</h3><Staff type="bass"/></div>
+            </>}
+            {(!activeLesson || showTriad) && <div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div>}
+          </div>
+        )}
+          <div className="timer-panel"><div className="timer-ring" style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button>{!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
+          {isToday && (running || timer < lesson.duration * 60) && (
+            <div className="timer-actions">
+              {timer > 0 && <button onClick={() => resetTimer(false)}>↶ Restart section</button>}
+              <button onClick={() => resetTimer(true)}>Reset timer</button>
+            </div>
+          )}
+          {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
         </div></div>
-        {(isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule />}</div>}
-        <section className="checklist card"><div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div><ul>{lesson.steps.map((step, index) => <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}</section>
+        {!activeLesson && (isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule lessonId={lesson.id} />}</div>}
+        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}</section>
       </section>
       {!isToday && <>
       <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>

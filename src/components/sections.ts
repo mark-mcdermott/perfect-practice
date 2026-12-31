@@ -1,0 +1,111 @@
+type Section = [label: string, instruction: string, steps?: number[]];
+type Plan = [Section, Section, Section, Section, Section];
+
+// Checklist indices are persisted, so section filtering must preserve the original order.
+export const plans: Record<string, Plan> = {
+  'keyboard-geography': [
+    ['geography + scale', 'Find C just left of each pair of black keys and F just left of each group of three. From C, walk up the white keys to the next C.', [0]],
+    ['clef reading', 'Read from the bottom up. Treble lines are E–G–B–D–F and spaces are F–A–C–E. Bass lines are G–B–D–F–A and spaces are A–C–E–G.', [1, 2]],
+    ['scale', 'Play C–D–E–F–G–A–B–C, then come back down. Use one hand at a time and keep the pulse even.', [3]],
+    ['triad', 'Play C–E–G together. Move the lowest note up an octave to get E–G–C, then G–C–E. Return to root position.', [4, 5]],
+    ['listening', 'Listen to your recording of Autumn Leaves. Follow the bass and notice when the harmony feels settled.', [6]],
+  ],
+  'a-minor': [
+    ['C major', 'Walk from C to C on white keys. Repeat with the other hand.'],
+    ['A minor', 'Use white keys from A to A. Keep the same pulse on the way down.'],
+    ['tonic', 'Play the same white keys ending first on C, then on A. Listen for the change of home.'],
+    ['A minor triad', 'Rotate A–C–E to C–E–A and E–A–C.'],
+    ['white-key phrases', 'Play a short idea, leave a breath and answer it on A.'],
+  ],
+  'triad-inversions': [
+    ['major triads', 'Build C–E–G, F–A–C and G–B–D slowly.'],
+    ['root position', 'Keep the chord name at the bottom of each shape.'],
+    ['inversions', 'Move the lowest note up an octave twice for each chord.'],
+    ['nearest position', 'Keep shared notes still and move the others as little as possible.'],
+    ['root naming', 'Mix up the inversions and say each chord name aloud.'],
+  ],
+  'reading-grand-staff': [
+    ['treble lines', 'Start at the bottom line and play E–G–B–D–F.'],
+    ['treble spaces', 'Read F–A–C–E from the lowest space up.'],
+    ['bass lines', 'Play G–B–D–F–A from the bottom line up.'],
+    ['bass spaces', 'Read A–C–E–G from the lowest space up.'],
+    ['middle C', 'Find the ledger line below treble and above bass. Play the same C for both.'],
+  ],
+  'key-g-major': [
+    ['F sharp', 'Find the black key just above F. Play E–F♯–G.'],
+    ['G major', 'Go from G to G using F♯. Switch hands.'],
+    ['E minor', 'Start on E and keep F♯ as the only black key.'],
+    ['G and Em', 'Alternate G–B–D and E–G–B. Listen for the shared notes.'],
+    ['review', 'Recall a short phrase from your last practice and repeat it slowly.'],
+  ],
+  'key-f-major': [
+    ['B flat', 'Find the black key just below B. Play A–B♭–C.'],
+    ['F major', 'Go from F to F using B♭. Switch hands.'],
+    ['D minor', 'Start on D and keep B♭ as the only black key.'],
+    ['F and Dm', 'Alternate F–A–C and D–F–A.'],
+    ['comparison', 'Compare F with C, then D minor with A minor. Listen for the effect of B♭.'],
+  ],
+  'triad-colors': [
+    ['major', 'Play C–E–G one note at a time, then together.'],
+    ['minor', 'Lower E to E♭ and keep C and G still.'],
+    ['diminished', 'From C minor, lower G to G♭.'],
+    ['augmented', 'Start again from C major and raise G to G♯.'],
+    ['sing the third', 'Sound C, sing E or E♭, then check it against the chord.'],
+  ],
+  'seventh-chords': [
+    ['major seventh', 'Stack C–E–G–B and listen to the top note.'],
+    ['dominant seventh', 'Lower B to B♭ and keep the triad still.'],
+    ['minor seventh', 'Keep B♭ and lower E to E♭.'],
+    ['comparison', 'Alternate the three chords and name the note that changes.'],
+    ['inversions', 'Choose one chord. Move its lowest note up an octave three times.'],
+  ],
+  'circle-fifths': [
+    ['fifths', 'Play C, then G, then D. Sing each next note before playing it.'],
+    ['key signatures', 'Compare C major with G major and D major. Add F♯, then C♯.'],
+    ['tonic chords', 'Build a major triad on each of C, G and F.'],
+    ['relative minors', 'Go down three semitones from each major tonic.'],
+    ['recall', 'Choose a key from memory and play its scale and tonic chord.'],
+  ],
+  'major-ii-v-i': [
+    ['root positions', 'Stack thirds over D, G and C using white keys, four notes per chord.'],
+    ['bass', 'Play D, G and C with the left hand at a steady pulse.'],
+    ['voice leading', 'Hold common notes and move the other voices by small steps.'],
+    ['singing', 'Sing each root, then try the thirds and sevenths.'],
+    ['chord tones', 'Make a short phrase using only notes of the chord under it.'],
+  ],
+  'minor-scales': [
+    ['natural minor', 'Play white keys from A to A and back.'],
+    ['harmonic minor', 'Replace G with G♯ and listen to its pull toward A.'],
+    ['melodic minor', 'Raise F to F♯ and keep G♯.'],
+    ['descending', 'Keep both raised notes on the way down in jazz melodic minor.'],
+    ['phrasing', 'Use F♯ or G♯ in a short phrase that resolves to A.'],
+  ],
+  'minor-ii-v-i': [
+    ['half diminished', 'Build B–D–F–A from the bottom up.'],
+    ['resolution', 'Move E–G♯–B–D to A–C–E. Listen for G♯ resolving to A.'],
+    ['voice leading', 'Choose inversions that keep the upper voices close.'],
+    ['sing the bass', 'Sing B, E and A while playing the chords.'],
+    ['phrasing', 'Play a two-bar idea and land on an A minor chord tone.'],
+  ],
+  'autumn-leaves': [
+    ['listening', 'Play your recording and follow the low notes through each change.'],
+    ['phrase lengths', 'Count measures and mark where each new phrase begins.'],
+    ['roots', 'Use your chart to play just the chord roots with the recording.'],
+    ['shell voicings', 'Add thirds and sevenths where you can keep a steady pulse.'],
+    ['singing', 'Listen to the opening phrase, pause the recording and sing it back.'],
+  ],
+  'phrasing-blues': [
+    ['blues scale', 'Try C–E♭–F–G♭–G–B♭–C slowly in both directions.'],
+    ['question', 'Use just two beats to play a short idea.'],
+    ['space', 'Leave two beats of silence, then answer the idea.'],
+    ['variation', 'Keep the opening rhythm and change the last note.'],
+    ['landing', 'Finish on the root, third or fifth of your chord.'],
+  ],
+  'creative-grooves': [
+    ['two chords', 'Choose two familiar chords and alternate them every bar.'],
+    ['bass pulse', 'Repeat a simple rhythm on the roots with your left hand.'],
+    ['response', 'Answer the bass with a short right-hand figure.'],
+    ['capture', 'Record a pass if useful, or repeat it from memory.'],
+    ['review', 'Listen back and choose one detail to improve next time.'],
+  ],
+};

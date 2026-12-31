@@ -53,3 +53,13 @@
   .today .lesson-work { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .today .time-split { gap: 12px; }
 }
+.today .section-guide { grid-column: 1; font: 400 20px/1.55 var(--serif); max-width: 56ch; }
+.today .section-guide ~ .lesson-work .timer-panel { grid-row: 2 / 6; }
+.timer-actions { display: grid; width: 100%; max-width: 196px; }
+.timer-actions button { color: var(--wine); font-size: 13px; font-weight: 600; min-height: 38px; background: transparent; border: 0; border-radius: 20px; }
+.timer-actions button:first-child { border: 1px solid var(--line); }
+.timer-actions button:hover { background: #eadfce; }
+@media (max-width: 600px) {
+  .today .section-guide ~ .lesson-work .timer-panel { grid-row: auto; }
+}
+.section-guide ~ .lesson-work .notation { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
