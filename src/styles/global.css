@@ -18,3 +18,5 @@
 @media (max-width: 390px) {
   .sidebar nav button { font-size: clamp(8px, 2.45vw, 10px); }
 }
+.today-header h1 { margin: 8px 0 20px 3px; font: 600 clamp(36px, 4.7vw, 66px)/1.04 var(--serif); letter-spacing: -.045em; }
+.today .lesson-picker { appearance: none; -webkit-appearance: none; max-width: 100%; cursor: pointer; }
