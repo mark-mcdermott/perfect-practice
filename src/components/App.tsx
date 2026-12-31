@@ -34,6 +34,18 @@ function Staff({ type }: { type: 'treble' | 'bass' | 'triad' }) {
   return <div className={`staff ${type}`}><div className="staff-lines"/><b>{type === 'treble' ? '𝄞' : '𝄢'}</b><span className="note n1"/><span className="note n2"/><span className="note n3"/><span className="note n4"/><span className="note n5"/><em>{type === 'treble' ? 'F　A　C　E' : 'G　B　D　F　A'}</em></div>;
 }
 
+function PracticeSchedule() {
+  return (
+    <ol className="time-split" aria-label="Practice schedule">
+      <li><b>3 min</b> geography + scale</li>
+      <li><b>2 min</b> clef reading</li>
+      <li><b>3 min</b> scale</li>
+      <li><b>4 min</b> triad</li>
+      <li><b>3 min</b> listening</li>
+    </ol>
+  );
+}
+
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Dashboard'); const [notice, setNotice] = useState('');
@@ -101,8 +113,10 @@ function App() {
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
         {isToday && <header className="today-header"><h1>Today</h1></header>}
         <div className="lesson-heading"><div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div><h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>
-        <div className="lesson-work"><div className="notation"><div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div><div className="notation-panel"><h3>Bass clef</h3><Staff type="bass"/></div><div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div></div><div className="timer-panel"><div className="timer-ring"><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button><button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button></div></div>
-        {expanded && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p><div className="time-split"><span><b>3 min</b> geography + scale</span><span><b>2 min</b> clef reading</span><span><b>3 min</b> scale</span><span><b>4 min</b> triad</span><span><b>3 min</b> listening</span></div></div>}
+        <div className="lesson-work"><div className="notation"><div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div><div className="notation-panel"><h3>Bass clef</h3><Staff type="bass"/></div><div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div></div><div className="timer-panel"><div className="timer-ring"><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button><button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>
+          {isToday && <PracticeSchedule />}
+        </div></div>
+        {expanded && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule />}</div>}
         <section className="checklist card"><div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div><ul>{lesson.steps.map((step, index) => <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}</section>
       </section>
       {!isToday && <>
