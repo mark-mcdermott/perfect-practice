@@ -84,3 +84,4 @@
   .sidebar-toggle { top: auto; bottom: 68px; left: 8px; }
 }
 .nav-collapsed .sidebar-toggle { top: auto; left: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+.section-actions { display: flex; justify-content: flex-end; padding: 12px 0 4px; }

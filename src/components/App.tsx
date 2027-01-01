@@ -130,6 +130,13 @@ function App() {
   const [label, instruction, indices = [sectionIndex]] = plans[lesson.id][sectionIndex];
   const showClefs = lesson.id === 'keyboard-geography' && sectionIndex === 1;
   const showTriad = lesson.id === 'keyboard-geography' && sectionIndex === 3;
+  const nextSection = schedule[sectionIndex + 1];
+  const sectionComplete = indices.every(index => checked.includes(index));
+  function advanceSection() {
+    if (!nextSection) setRunning(false);
+    setTimer(nextSection?.start ?? 0);
+    setRestart(value => value + 1);
+  }
   function resetTimer(whole: boolean) {
     if (whole) setRunning(false);
     setTimer(whole ? lesson.duration * 60 : section.start);
@@ -180,7 +187,15 @@ function App() {
           {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
         </div></div>
         {!activeLesson && (isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule lessonId={lesson.id} />}</div>}
-        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}</section>
+        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
+          {activeLesson && sectionComplete && (
+            <div className="section-actions">
+              <button className="button primary" onClick={advanceSection}>
+                {nextSection ? 'Next' : 'Finish'} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
+        </section>
       </section>
       {!isToday && <>
       <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
