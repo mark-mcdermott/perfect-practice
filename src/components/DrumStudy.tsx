@@ -1,3 +1,4 @@
+import { SweaterStudy } from './SweaterStudy';
 import { useEffect, useRef, useState } from 'react';
 
 const kit = {
@@ -12,9 +13,9 @@ const eighths: Row = ['Hat', 'x.x.x.x.x.x.x.x.'];
 const kick: Row = ['Kick', 'x.......x.......'];
 const snare: Row = ['Snare', '....x.......x...'];
 const studies: Record<string, Study> = {
-  'kit-map': { bpm: 70, rows: [quarters, snare, kick] },
-  'kit-values': { bpm: 75, rows: [quarters, snare, kick] },
-  'kit-rests': { bpm: 70, rows: [['Hat','x.......x...x...'], ['Snare','............x...'],kick] },
+  'kit-map': { bpm: 70, rows: [['Snare','x.......x.......'], ['Kick','....x.......x...'], ['Pedal',eighths[1]]] },
+  'kit-values': { bpm: 70, rows: [['Snare','x.......x.......'], ['Kick','....x.......x...'], ['Pedal',quarters[1]]] },
+  'kit-rests': { bpm: 70, rows: [['Kick','............x...'], ['Pedal','............x.x.']] },
   'kit-sticking': { bpm: 65, rows: [['Tom','................'],['Snare','XxxxXxxxXxxxXxxx'],['Hat','................'],['Kick','................']] },
   'kit-touch': { bpm: 80, rows: [eighths,['Snare','...oX......oX...'],kick] },
   'kit-limbs': { bpm: 75, rows: [eighths,['Tom','................'],snare,['Floor','................'],kick] },
@@ -168,6 +169,12 @@ export function DrumStudy({ id }: { id: string }) {
   }
   const active = playing ? cursor : -1;
   return <section className="drum-study card" aria-label="Drum notation practice">
+    {['kit-map','kit-values','kit-rests'].includes(id) && <>
+      <SweaterStudy cursor={id === 'kit-rests' ? -1 : active}/>
+      <p>{id === 'kit-rests' ? 'Practice grid · Bar 5, lower part only. Bar 6 above follows this pickup.' :
+        id === 'kit-values' ? 'Practice grid · Start with quarter notes. Add the missing X marks to match bar 6.' :
+        'Practice grid · Bar 6 with shared stems. Try red as snare, green as kick and X as pedal. The PDF gives no kit key.'}</p>
+    </>}
     <header><h3>Read &amp; program</h3><button onClick={() => {
       setRows(study.rows); setMuted([]); setSwing(!!study.swing); setBpm(study.bpm); setTool('x');
     }}>Reset example</button></header>
@@ -198,6 +205,6 @@ export function DrumStudy({ id }: { id: string }) {
       <p>Read upward from the bottom line. Kick, floor tom, snare and high tom occupy spaces 1–4. The X on the top line is ride, above it is hat, higher still is crash. The low X below the staff is the hi-hat pedal.</p>
       <p>One beam groups eighths, two group sixteenths. Read each beat at the smallest division needed. Empty beats show a quarter rest. Parentheses mean soft. An accent above a stack marks emphasis. The grid shows which drum gets it.</p>
     </details>
-    <small>Practice edits last until you reset or leave the lesson. Checklist progress is saved.</small>
+    <small>Practice edits last until you reset or leave the lesson. Check off each exercise after you try it.</small>
   </section>;
 }

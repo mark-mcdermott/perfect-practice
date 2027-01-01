@@ -1,0 +1,22 @@
+---
+import { DrumScore } from '../../components/DrumScore';
+import { signedInUser } from '../../server/account';
+import '../../styles/score.css';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+if (!await signedInUser(Astro.request)) return Astro.redirect('/?open=drum-score');
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Ugly Sweater · Samashi · Drum score | Perfect Practice</title>
+  </head>
+  <body>
+    <nav><a href="/side-quests?track=drums">← Drums</a><button type="button">Print score</button></nav>
+    <DrumScore/>
+    <script>
+      document.querySelector('nav button')?.addEventListener('click', () => window.print());
+    </script>
+  </body>
+</html>

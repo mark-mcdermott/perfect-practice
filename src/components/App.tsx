@@ -1,3 +1,5 @@
+import { Stopwatch } from './Stopwatch';
+import { practiceLog, duration, type ClockAction } from './practiceTime';
 import { SideQuests, StepReference } from './SideQuests';
 import { trackFor, questLessons } from '../server/quests';
 import { examples, LessonStaff } from './LessonNotation';
@@ -149,12 +151,12 @@ function App() {
   const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
   const [dayStart, setDayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
   useEffect(() => {
-    if (running || timer !== 900) return;
+    if (running || (timer !== 900 && !trackFor(selectedLesson))) return;
     const tomorrow = new Date(dayStart);
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tick = window.setTimeout(() => setDayStart(new Date().setHours(0, 0, 0, 0)), Math.max(0, tomorrow.getTime() - Date.now()));
     return () => window.clearTimeout(tick);
-  }, [dayStart, running, timer]);
+  }, [dayStart, running, timer, selectedLesson]);
   const [trackId, setTrackId] = useState<string | null>(null);
   const quest = view === 'Lesson' ? trackFor(selectedLesson) : undefined;
   const lessons: Lesson[] = quest?.lessons ?? mainLessons;
@@ -172,13 +174,44 @@ function App() {
   const progress = data?.progress.find((item) => item.lessonId === lesson.id);
   const checked = progress?.checked ?? [];
   const completedLessons = data?.progress.filter((item) => item.completedAt && mainLessons.some(l => l.id === item.lessonId)).length ?? 0;
-  const totalMinutes = data?.entries.reduce((sum, item) => sum + item.minutes, 0) ?? 0;
-  const statsDays = useMemo(() => new Set(data?.entries.map((item) => new Date(item.practicedAt).toDateString())).size, [data]);
-  const week = useMemo(() => practiceWeek(data?.entries ?? [], dayStart), [data, dayStart]);
+  const [now,setNow] = useState(Date.now);
+  const [saving,setSaving] = useState(false);
+  const log = useMemo(()=>practiceLog(data?.entries ?? [], now),[data?.entries,now]);
+  useEffect(()=>{
+    if (!log.running.size) return;
+    const tick = window.setInterval(()=>setNow(Date.now()),500);
+    return ()=>clearInterval(tick);
+  },[log.running.size]);
+  const totalMinutes = log.entries.reduce((sum,item)=>sum+item.minutes,0);
+  const statsDays = new Set(log.entries.map(item=>new Date(item.practicedAt).toDateString())).size;
+  const week = practiceWeek(log.entries, dayStart);
+  async function updatePractice(change: {action: ClockAction} | {checked:number[]}) {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const response = await fetch('/api/practice', {method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({lessonId:lesson.id,...change})});
+      if (!response.ok) throw new Error();
+      const {entry,completed} = await response.json();
+      setNow(Date.now());
+      if (entry) setData(prev=>prev && {...prev,entries:[entry,...prev.entries]});
+      if (completed) {
+        setNotice('Lesson complete. Nice, steady work.');
+        if (!quest) await loadData(true);
+      }
+    } catch {
+      setNotice('Could not confirm that change. Check your connection.');
+      await loadData(true);
+    } finally { setSaving(false); }
+  }
   const weeklyMinutes = week.map(day => day.minutes);
   async function loadData(background = false) {
     if (!background) setLoading(true); setError('');
-    try { const response = await fetch('/api/practice'); const json = await response.json(); if (response.status === 401) { setData(null); setError(''); } else if (!response.ok) throw new Error(json.error || 'Could not load your practice data.'); else { setData(json); setError(''); } }
+    try { const response = await fetch('/api/practice'); const json = await response.json(); if (response.status === 401) { setData(null); setError(''); } else if (!response.ok) throw new Error(json.error || 'Could not load your practice data.'); else {
+      if (new URLSearchParams(location.search).get('open') === 'drum-score') {
+        location.replace('/sheet-music/ugly-sweater-samashi-drums');
+        return;
+      }
+      setNow(Date.now()); setData(json); setError(''); } }
     catch (caught) { setData(null); setError(caught instanceof Error ? caught.message : 'Practice setup needs attention.'); }
     finally { setLoading(false); }
   }
@@ -204,11 +237,11 @@ function App() {
   useEffect(() => { setTimer(schedule[linkedSection()]?.start ?? lesson.duration * 60); setRunning(false); setNotice(''); }, [lesson.id]);
   useEffect(() => { if (!running) return; const tick = window.setInterval(() => setTimer((value) => { if (value <= 1) { setRunning(false); setNotice('Beautiful work. Your 15 minutes are up.'); return 0; } return value - 1; }), 1000); return () => window.clearInterval(tick); }, [running, restart]);
   async function toggleStep(index: number) {
-    if (!data) return; const next = checked.includes(index) ? checked.filter((item) => item !== index) : [...checked, index].sort((a, b) => a - b);
-    setData({ ...data, progress: [...data.progress.filter((item) => item.lessonId !== lesson.id), { lessonId: lesson.id, checked: next, completedAt: next.length >= lesson.steps.length ? new Date().toISOString() : null }] });
-    const response = await fetch('/api/practice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: lesson.id, checked: next }) });
-    if (!response.ok) { setNotice('Could not save that change. Check your connection.'); void loadData(); }
-    else if (next.length === lesson.steps.length) { setNotice('Lesson complete. Nice, steady work.'); void loadData(true); }
+    if (!data || saving) return;
+    const next = checked.includes(index) ? checked.filter(i=>i!==index) : [...checked,index].sort((a,b)=>a-b);
+    const completedAt = progress?.completedAt ?? (next.length === lesson.steps.length ? new Date().toISOString() : null);
+    setData({...data,progress:[...data.progress.filter(item=>item.lessonId!==lesson.id),{lessonId:lesson.id,checked:next,completedAt}]});
+    await updatePractice({checked:next});
   }
   async function signOut() { await fetch('/api/auth/sign-out', { method: 'POST' }); setData(null); }
   function navigate(label: string, index = lessonIndex) {
@@ -289,7 +322,13 @@ function App() {
       navigate('Lesson', index);
     }}>{text}</a>;
   }
-  const timerPanel = (
+  const timerPanel = quest ? (
+    <div className="timer-panel">
+      <Stopwatch minutes={log.minutes.get(lesson.id) ?? 0} running={log.running.has(lesson.id)}
+        busy={saving} act={action=>void updatePractice({action})}/>
+      {!activeLesson && <PracticeSchedule lessonId={lesson.id} onSelect={openSection}/>}
+    </div>
+  ) : (
       <div className="timer-panel" onPointerLeave={() => setTimerHovered(false)}>
         <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isLesson ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
           {running && <button className="timer-pause" aria-label="Pause practice" title="Pause practice" onClick={() => setRunning(false)} />}
@@ -347,7 +386,7 @@ function App() {
       {view === 'Side Quests' ? (
         <SideQuests trackId={trackId} progress={data.progress} />
       ) : view === 'Progress' ? (
-        <ProgressPage entries={data.entries} progress={data.progress} today={dayStart} days={statsDays} minutes={totalMinutes}
+        <ProgressPage entries={log.entries} progress={data.progress} today={dayStart} days={statsDays} minutes={totalMinutes}
           openLesson={index => navigate('Lesson', index)} openCurriculum={() => navigate('Curriculum')} />
       ) : view === 'Repertoire' ? (
         <section className="library-page">
@@ -390,6 +429,16 @@ function App() {
       ) : <>
       {!isLesson && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week</button></header>}
       <div className={quest ? 'dashboard today quest-practice' : isLesson ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
+        {!isLesson && !data.progress.some(p => p.lessonId === 'sample-sweater' && p.completedAt) &&
+          <a className="card quest-card" style={{gridTemplateColumns:"1fr auto", marginBottom:16}} href="/lesson?plan=sample-sweater">
+            <div><small>Optional side quest · Sampling · 15 min</small><h2>Rebuild the piano loop in Ugly Sweater</h2>
+            <p>Compare the intro, break and beat. Investigate the source.</p></div><span aria-hidden="true">→</span>
+          </a>}
+        {!isLesson && !data.progress.some(p => p.lessonId === 'kit-sweater' && p.completedAt) &&
+          <a className="card quest-card" style={{gridTemplateColumns:"1fr auto", marginBottom:16}} href="/lesson?plan=kit-sweater">
+            <div><small>Optional side quest · Drums · 15 min</small><h2>Read drum music with Samashi’s Ugly Sweater</h2>
+            <p>Start here or come back after your keyboard lesson.</p></div><span aria-hidden="true">→</span>
+          </a>}
         {isLesson && <header className={activeLesson ? 'today-header active' : 'today-header'}>
           {quest && !activeLesson && <a className="quest-back" href={`/side-quests?track=${quest.id}`}>← {quest.title}</a>}
           {!activeLesson && <nav className="lesson-pagination" aria-label="Lesson navigation">
@@ -441,7 +490,7 @@ function App() {
         </div>
         {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{quest || (isLesson && offset !== 0) ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}</div>}
         {quest && <StepReference id={lesson.id} />}
-        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>
+        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} disabled={saving} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} disabled={saving} onClick={() => void toggleStep(index)}>{step}</button>
           {!activeLesson && lesson.id === 'keyboard-geography' && index === 6 && <AutumnLeavesLink />}
           {checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
         </section>
@@ -454,10 +503,10 @@ function App() {
           )}
       </section>
       {!isLesson && <>
-      <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring" style={{ background: `conic-gradient(var(--gold) ${100 * completedLessons / lessons.length}%, #f5e9d5 0)` }}><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Time Logged</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
+      <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring" style={{ background: `conic-gradient(var(--gold) ${100 * completedLessons / lessons.length}%, #f5e9d5 0)` }}><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{duration(totalMinutes)}</strong><small>Time Logged</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
         {timerPanel}
       </aside>
-      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map(entry => <div className="journal-row" key={entry.id}><time>{new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span>{entry.note && <em>{entry.note}</em>}</div>) : <div className="empty-journal"><span>♫</span><p>No lessons logged this week.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => navigate('Curriculum')}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
+      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map(entry => <div className="journal-row" key={entry.id}><time>{new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes ? duration(entry.minutes) : "Untimed"} · {entry.lessonTitle}</span>{entry.note && <em>{entry.note}</em>}</div>) : <div className="empty-journal"><span>♫</span><p>No lessons logged this week.</p><small>Use a side quest stopwatch or finish a checklist.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => navigate('Curriculum')}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
       <section className="quote-banner"><b>“</b><em>Consistency over intensity. Your 15 minutes count.</em><span>— Jazz Practice</span><div className="quote-staff" aria-hidden="true"/></section>
       </>}
       </div>

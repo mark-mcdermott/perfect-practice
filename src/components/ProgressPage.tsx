@@ -1,3 +1,4 @@
+import { duration } from './practiceTime';
 import { trackFor } from '../server/quests';
 import { useState } from 'react';
 import { lessons, phaseNames } from '../server/lessons';
@@ -39,8 +40,8 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
     <h1>Progress</h1>
     <dl className="report-totals">
       <div><dt>Days practiced</dt><dd>{days}</dd></div>
-      <div><dt>Time logged</dt><dd>{minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`}</dd></div>
-      <div><dt>Lessons complete</dt><dd>{completed.size} <span>of {lessons.length}</span></dd></div>
+      <div><dt>Time logged</dt><dd>{duration(minutes)}</dd></div>
+      <div><dt>Main lessons complete</dt><dd>{completed.size} <span>of {lessons.length}</span></dd></div>
     </dl>
     <div className="report-grid">
       <section className="card">
@@ -50,10 +51,10 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
             <button aria-label="Next week" disabled={!offset} onClick={() => setOffset(offset + 1)}>→</button>
           </div>
         </header>
-        <small aria-live="polite">{range.formatRange(week[0].date, week[6].date)} · {total} min</small>
+        <small aria-live="polite">{range.formatRange(week[0].date, week[6].date)} · {duration(total)}</small>
         <div className="report-bars">
           {week.map(({ date, minutes }) => <div key={date.getTime()} aria-current={date.getTime() === today ? 'date' : undefined}>
-            <div><b style={{ height: minutes / peak * 80 + '%' }}>{minutes > 0 && <span>{minutes}</span>}</b></div>
+            <div><b style={{ height: minutes / peak * 80 + '%' }}>{minutes > 0 && <span title={duration(minutes)}>{minutes < 1 ? '<1' : Math.floor(minutes)}</span>}</b></div>
             <span>{date.toLocaleDateString('en-US', {weekday: 'short'})}</span>
           </div>)}
         </div>
@@ -73,18 +74,18 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
     </div>
     <section className="report-journal">
       <h2>Practice journal</h2>
-      <p>Finishing a lesson’s checklist logs its planned duration once.</p>
+      <p>Side quests show daily stopwatch time and exercises checked off. Main lessons log their planned time once on completion.</p>
       {entries.length ? <div className="card">
         {entries.map(entry => {
           const index = lessons.findIndex(item => item.id === entry.lessonId);
           const track = trackFor(entry.lessonId);
           return <button className="report-entry" key={entry.id} disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
             <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}</time>
-            <strong>{track && <small>{track.title} · Side Quest</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
-            <span>{entry.minutes} min</span><span aria-hidden="true">→</span>
+            <strong>{track ? <small>{track.title} · Side Quest</small> : index >= 0 && <small>Main curriculum · Lesson {index + 1}</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
+            <span>{entry.minutes ? duration(entry.minutes) : 'Untimed'}</span><span aria-hidden="true">→</span>
           </button>;
         })}
-      </div> : <p>Your first completed lesson will appear here.</p>}
+      </div> : <p>Your first practice session will appear here.</p>}
     </section>
   </div>;
 }

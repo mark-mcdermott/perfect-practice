@@ -1,3 +1,5 @@
+import { SampleStudy } from './SampleStudy';
+import { SweaterStudy } from './SweaterStudy';
 import { BassLab } from './BassLab';
 import { EffectsLab } from './EffectsLab';
 import { CoverLog } from './CoverLog';
@@ -11,7 +13,7 @@ const manual = 'https://static.roland.com/assets/media/pdf/TR-08_eng04_W.pdf';
 
 function QuestArt({ id }: { id: string }) {
   return <svg className="quest-art" viewBox="0 0 120 80" aria-hidden="true">
-    {id === 'tr-08' ? <>
+    {id === 'sampling' ? <>{[8,18,38,23,50,29,15,7,22,40,18,9].map((h,i)=><rect key={i} x={10+i*9} y={40-h/2} width={5} height={h} rx={2} fill={i<6?'#751e20':'#bd822c'}/>)}</> : id === 'tr-08' ? <>
       <rect x="5" y="6" width="110" height="68" rx="5" fill="#332d29"/>
       <path d="M11 22h98" stroke="#dd8446" strokeWidth="2"/>
       {[16, 34, 52, 70, 88, 105].map(x => <g key={x}><circle cx={x} cy="37" r="6" fill="#e6d5b8"/><path d={`M${x} 37l2 -5`} stroke="#362821" strokeWidth="2"/></g>)}
@@ -71,6 +73,7 @@ export function SideQuests({ progress, trackId }: { progress: Progress[]; trackI
     {track.id==='synthesis' && <p><a className="quest-back" href="/side-quests?track=funk-bass">Build a funk bass →</a></p>}
     {track.id==='synthesis' && <a className="quest-back" href="/lesson?plan=fx-chorus">Hear how chorus works →</a>}
     {track.id==='smooth-criminal' && <a className="quest-back" href="/lesson?plan=fx-compression">Learn compression before sidechaining →</a>}
+    {track.id === 'drums' && <p><a className="quest-back" href="/sheet-music/ugly-sweater-samashi-drums">Ugly Sweater · Full drum score →</a></p>}
     {track.phases.map((phase, i) => {
       const items = track.lessons.filter(l => l.phase === i + 1);
       return <section className="course-phase" key={phase}>
@@ -113,6 +116,8 @@ export function StepReference({ id }: { id: string }) {
   if (id.startsWith('fx-')) return <EffectsLab key={id} id={id}/>;
   if (id.startsWith('sc-')) return <CoverLog id={id}/>;
   if (id.startsWith('keys-')) return <KeysLab key={id} id={id}/>;
+  if (id === 'sample-sweater') return <SampleStudy/>;
+  if (id === 'kit-sweater') return <SweaterStudy/>;
   if (id.startsWith('kit-')) return <DrumStudy key={id} id={id}/>;
   if (['beats-pocket','beats-swing','tr08-pocket'].includes(id)) return <TimingLab key={id} pocket={id === 'beats-pocket'} />;
   const rows = patterns[id];

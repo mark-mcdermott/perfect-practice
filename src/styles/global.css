@@ -437,3 +437,21 @@
 .effects-lab .fx-slider { display:grid; grid-template-columns:6em minmax(0,1fr) 5em; gap:6px; align-items:center; margin:14px 0 }
 .fx-slider input { width:100%; margin:0 }
 .fx-slider span { text-align:right; font-variant-numeric:tabular-nums }
+
+.sample-study { padding: 22px; margin-block: 16px; display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; color:#392822; background:#fffaf1; border-radius:16px; }
+.sample-study > div { display:flex; flex-wrap:wrap; gap:6px; }
+.sample-study button, .sample-study select, .sample-study textarea { font:inherit; padding:8px 12px; border:1px solid #cdbda6; border-radius:9px; background:white; color:inherit; }
+.sample-study button[aria-pressed=true], .sample-study div button:first-child { background:#751e20; color:white; }
+.sample-study button:disabled { opacity:.5; }
+.sample-study label { display:grid; gap:6px; font-size:14px; }
+.sample-study input, .sample-study textarea { width:100%; min-width:0; box-sizing:border-box; accent-color:#751e20; }
+.sample-study summary, .sample-study button { cursor:pointer; }
+
+.quest-watch { position:relative; width:160px; margin:0 auto 20px; color:var(--wine); }
+.quest-watch .watch-face { width:160px; height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border-radius:50%; border:7px solid #d8c4a8; background:#fffaf1; color:inherit; cursor:pointer; }
+.quest-watch .watch-face[aria-pressed=true] { border-color:var(--wine); }
+.watch-face strong { font:600 26px/1.2 ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+.watch-face small { font-size:13px; font-weight:600; }
+.quest-watch .watch-reset { position:absolute; bottom:-15px; right:-10px; width:40px; height:40px; border-radius:50%; font-size:24px; background:#f6ebdd; color:inherit; cursor:pointer; opacity:0; pointer-events:none; }
+.quest-watch:hover .watch-reset,.watch-reset:focus-visible { opacity:1; pointer-events:auto; }
+@media (hover:none) { .quest-watch .watch-reset { opacity:1; pointer-events:auto; } }
