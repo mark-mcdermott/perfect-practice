@@ -1,0 +1,51 @@
+import { unit } from './questUnit';
+
+export const effects = {
+  id:'audio-effects', title:'Audio Effects',
+  description:'Hear what a knob changes. Compare the same sound before and after processing, then try it in your own mix.',
+  phases:['Volume and movement','Tone and doubling','Space'],
+  lessons:[
+    unit('fx-compression',1,'What does compression sound like?', 'Listen to the distance between loud and quiet hits.', 'Imagine riding a volume fader down whenever a player hits too hard, then bringing it back up. A compressor does that automatically. The lab plays the same pitch four times at different strengths. Start with Dry, then Processed.',[
+      ['Before and after','Identify the quietest hit','Play Dry. Count four attacks and pick the quietest. Then play Processed. Listen to that hit relative to the loudest one.','The second hit should be easier to hear beside the first. Average levels are matched so the louder example does not automatically win.'],
+      ['Threshold','Find where the compressor starts working','Threshold is the level above which this compressor turns down the sound. Start at 0 dB and lower it toward −30. Watch the gain reduction reading and listen after each change.','At 0 the hits pass unchanged. Lower settings catch more of the sound. Which setting first changes the balance for you?'],
+      ['Ratio','Hear gentle control and heavy compression','Reset. Try 1:1, then 2:1 and 10:1. At 2:1 a sustained input 8 dB above threshold ends up 4 dB above it before any output adjustment.','At 1:1 the two examples should agree. At high ratios do you miss the accents?'],
+      ['Timing','Keep the snap or soften it','Compare 1 ms and 70 ms attack. Attack controls how quickly gain falls. A slow attack lets more of the initial hit through. Now compare a short release with a long one. Release controls recovery.','Listen to the front of the first hit, then the quieter hit after it. Does a long release keep the second hit down too?'],
+      ['Makeup gain','Separate control from loudness','Reset and turn off level matching. Listen to the processed sound lose level. Turn matching back on. Makeup gain raises the whole result after compression and can bring out sustain and room noise.','Describe one change other than volume. If the accents sounded better dry, leaving compression off is a valid mix decision.'],
+    ]),
+    unit('fx-duck',1,'Sidechain and pumping','Let one sound move the volume of another.', 'A compressor needs a signal to measure. Normally it listens to the sound it is processing. An external sidechain lets it listen to something else. Here a silent pulse controls a sustained keyboard tone.',[
+      ['Hold','Find the steady source','Play Dry. Listen for any rhythmic movement in the middle of the tone. Now play Processed and follow the dips in the graph.','The pitch stays put. What changes is the level.'],
+      ['Detector','Count the invisible triggers','A short control pulse arrives every half second. Imagine a kick drum in each dip. The detector hears that pulse even though the speaker plays only the keys.','Count the dips. Could you tap the kick without actually hearing it?'],
+      ['Depth','Find a gentle pocket','Lower the ratio toward 1:1, then increase it. Try lowering the threshold. Both changes affect how far the keys move out of the way.','Choose a setting you can feel without an obvious hole in the held sound.'],
+      ['Release','Tune the bounce','Compare 50 ms and 400 ms release. Listen for whether the sound returns to full strength before the next pulse. Try changing attack too.','Where does the recovery start sounding like a rhythmic swell?'],
+      ['Transfer','Connect the effect to live keys','Open the live sidechain study in Smooth Criminal. Translate the sustained tone into your played keys and the silent pulse into a programmed trigger.','Explain which channel carries the compressor, which one drives it and which one reaches the speakers.'],
+    ]),
+    unit('fx-eq',2,'What is that peak in the middle?', 'Read the axes before naming the effect.', 'A graph with frequency along the bottom and gain up the side can show a bell EQ boost. A repeating triangle over time can be an oscillator or a control signal. A spectrum shows how much sound is present at different frequencies. A peak alone cannot identify chorus.',[
+      ['Axes','Read a frequency curve','Find the low frequencies at the left and high ones at the right. The horizontal zero line means no change. Play Dry, then Processed.','The hump tells you which frequencies get louder. It does not show the shape of the air vibration.'],
+      ['Center','Move the bell','Sweep the center from 220 Hz to 2200 Hz in several steps, pressing Processed after each change. The source contains a low pitch plus higher multiples called harmonics.','A boost near a strong harmonic is easier to hear. Which setting emphasizes body? Which brings out edge?'],
+      ['Gain','Turn a peak into a dip','Keep the frequency fixed and compare positive gain with a cut. Return to 0 dB.','At zero, the curve should flatten and the two sounds should agree.'],
+      ['Width','Compare narrow and broad changes','Reset. Increase Q to narrow the affected band, then reduce Q to include more neighboring harmonics.','Which change sounds like one ringing pitch? Which changes the overall color?'],
+      ['Diagnosis','Distinguish three kinds of graph','Look at a plugin in your DAW. Check for Hz, seconds, dB or a repeating cycle. A spectrum moves with incoming audio. An EQ response can stay visible in silence.','Describe what each axis measures. If the shape repeats over time, compare it with the next lesson’s modulation curve.'],
+    ]),
+    unit('fx-chorus',2,'Chorus and the moving copy','Hear why one note can sound like several players.', 'Chorus blends the original with a slightly delayed copy whose delay keeps changing. When the delay grows, the copy falls behind and sounds a little lower. When it shrinks, the copy catches up and sounds higher. Their changing alignment makes some harmonics reinforce and others cancel.',[
+      ['Double','Hear a single note thicken','Compare Dry and Processed. Listen to the middle of the held sound. Imagine two players sustaining the same note with tiny differences in tuning.','Can you follow the shimmer without hearing a separate echo?'],
+      ['Delay','Freeze the copy','Set Depth to zero. The copy now sits a fixed 18 ms behind the original. The two signals still color each other, but the movement stops.','Restore a little depth. Which part of the sound starts moving again?'],
+      ['Wave shape','Compare a triangle with a sine','Choose Triangle and then Sine. The graph shows delay time, not the sound wave. A triangle changes delay at a constant speed on each slope and reverses abruptly. A sine eases into each turn.','Listen for a sharper change of pitch direction with Triangle. The peak is the longest delay, not the highest pitch.'],
+      ['Rate','Go from drift to wobble','Reset, then increase Rate. It sets how many cycles the delay makes each second. Increase Depth to make the copy travel farther.','At what point does the sound stop suggesting a second player and start sounding seasick?'],
+      ['Mix','Separate vibrato from chorus','Set Mix to 100%. Now you hear only the pitch-wavering copy. Bring the original back at 50% and listen to the interaction. Try 0% as a final check.','Only the moving copy gives vibrato. The blend gives chorus. Save a subtle setting to try on a dry electric piano.'],
+    ]),
+    unit('fx-delay',3,'Delay and feedback','Follow individual echoes into the gaps.', 'Delay stores a copy and plays it later. A long delay separates the copy into a distinct event. Feedback sends part of each echo through the delay again.',[
+      ['Repeat','Hear one extra hit','Set Feedback to zero. Play Dry, then Processed. Count the original and the return.','Zero feedback still leaves one echo when the echo level is up.'],
+      ['Time','Move the return','Try 80 ms, then 500 ms. Listen for the point where a thick sound becomes two events.','Can you clap the return separately?'],
+      ['Feedback','Count the fading repeats','Try 20% and 70% feedback. Each return passes a fraction of its level to the next. The preview stops after four seconds.','Do the gaps change or only the levels?'],
+      ['Tempo','Match a beat','At 120 BPM a quarter note lasts 500 ms. Compare 500, 250 and 375 ms for quarter, eighth and dotted eighth repeats.','Tap a steady beat. Which return lands between your taps?'],
+      ['Space','Choose a useful echo level','Lower the echo level until you barely notice it, then switch to Dry. Try the same idea in the gaps of a part in your DAW.','Does the return answer the phrase or blur the next attack?'],
+    ]),
+    unit('fx-room',3,'Reverb and the room','Hear a cloud of reflections instead of separate answers.', 'A room sends many differently timed reflections back to your ears. This simplified reverb uses a dense fading noise response after a short hit. Listen for the space that remains after the source stops.',[
+      ['Tail','Hear the room after the hit','Compare Dry and Processed. Focus on what is left a moment after the initial sound.','Can you count separate repeats as easily as in the delay lesson?'],
+      ['Decay','Change how long the space lasts','Compare a short decay with a long one. Decay here is the approximate time for the tail to drop by 60 dB.','Which setting would leave more space between quick notes?'],
+      ['Pre-delay','Separate the attack from the room','Start at zero pre-delay, then try 100 ms. The room begins later while the dry hit stays in place.','Does the original attack become easier to locate?'],
+      ['Balance','Move the source farther away','Raise the room level while keeping the decay fixed. Compare the direct hit with its surroundings.','Which version seems closer? Is that the same as asking which is louder?'],
+      ['Review','Identify effects by what changes','Visit the earlier examples. Listen for changes in level contrast, rhythmic dips, tone color, moving pitch, discrete repeats or a diffuse tail.','Pick one unfamiliar preset in your DAW. Bypass one effect at a time and predict what will disappear before you listen.'],
+    ]),
+  ],
+};
