@@ -1,3 +1,4 @@
+import { guides } from './practiceGuides';
 import { plans } from './sections';
 import { useEffect, useMemo, useState, type MouseEvent, type FormEvent } from 'react';
 import { lessons, phaseNames, type Lesson } from '../server/lessons';
@@ -123,6 +124,19 @@ function AutumnLeavesLink() {
   );
 }
 
+function ScaleChart({ minor }: { minor: boolean }) {
+  const notes = minor ? 'ABCDEFGA' : 'CDEFGABC';
+  return <figure className="scale-chart">
+    <table aria-label={minor ? 'A natural minor ascending' : 'C major ascending'}>
+      <thead><tr><th scope="col">Note</th>{Array.from(notes, (note, i) => <th scope="col" key={i}>{note}</th>)}</tr></thead>
+      <tbody>{[['Right', '12312345'], ['Left', '54321321']].map(([hand, fingers]) =>
+        <tr key={hand}><th scope="row">{hand}</th>{Array.from(fingers, (finger, i) => <td key={i}>{finger}</td>)}</tr>
+      )}</tbody>
+    </table>
+    <figcaption>1 = thumb · 5 = little finger. Read right to left on the way down.</figcaption>
+  </figure>;
+}
+
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [preview, setPreview] = useState(false);
@@ -213,6 +227,9 @@ function App() {
     timer > start - minutes * 60 || index === schedule.length - 1);
   const section = schedule[sectionIndex];
   const [label, instruction, indices = [sectionIndex]] = plans[lesson.id][sectionIndex];
+  const [practice, check] = guides[lesson.id][sectionIndex];
+  const showScale = (lesson.id === 'keyboard-geography' && sectionIndex === 2) ||
+    (lesson.id === 'a-minor' && sectionIndex < 2);
   const showClefs = lesson.id === 'keyboard-geography' && sectionIndex === 1;
   const showTriad = lesson.id === 'keyboard-geography' && sectionIndex === 3;
   useEffect(() => {
@@ -368,7 +385,11 @@ function App() {
               navigate('Lesson');
             }}>← Lesson overview</button>
           ) : lessonPicker}
-          <h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : dayTitle}</h1>
+          {activeLesson ? (
+            <div className="section-title" aria-live="polite">
+              <h1>{label}</h1><span>{section.minutes} min</span>
+            </div>
+          ) : <h1>{dayTitle}</h1>}
           {activeLesson && <nav className="section-nav" aria-label="Lesson sections">
             {plans[lesson.id].map(([name], index) => (
               <a key={index} href={sectionUrl(lesson.id, index)}
@@ -379,10 +400,13 @@ function App() {
         </header>}
         {activeLesson ? (
           <div className="lesson-heading section-guide">
-            {instruction}
-            {lesson.id === 'keyboard-geography' && label === 'listening' && (
+            <p className="guide-intro">{instruction}</p>
+            {showScale && <ScaleChart minor={lesson.id === 'a-minor' && sectionIndex === 1} />}
+            {((lesson.id === 'keyboard-geography' && label === 'listening') || lesson.id === 'autumn-leaves') && (
               <div className="listening-resource">Autumn Leaves <AutumnLeavesLink /></div>
             )}
+            <div className="guide-detail"><h3>Practice</h3><p>{practice}</p></div>
+            <div className="guide-detail"><h3>Check yourself</h3><p>{check}</p></div>
           </div>
         ) : <div className="lesson-heading">{!isLesson && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
         <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (

@@ -1,0 +1,111 @@
+// Each pair follows the section's opening prompt. Order matches the five timeline pills.
+type Drill = [practice: string, check: string];
+type Guide = [Drill, Drill, Drill, Drill, Drill];
+
+export const guides: Record<string, Guide> = {
+  'keyboard-geography': [
+    ['Find middle C near the center of the keyboard. Play C–D–E–F–G–A–B–C up to the next C, then come back down. Repeat an octave higher.', 'Look away briefly between passes. Can you land on a new C or F using the black-key groups without counting from the end?'],
+    ['Point to each note in the examples below. Say its name, then find it on the keyboard. Try the spaces first, then the lines.', 'Middle C sits on one short extra line below the treble staff or above the bass staff. Play that same key from both readings. Take your time naming the notes.'],
+    ['A major scale takes whole, whole, half, whole, whole, whole, half steps. On C, the half steps are E to F and B to C. Use the finger numbers below, reversing them on the way down.', 'Play one slow round trip with each hand separately. Listen for even timing through the thumb crossings and let your wrist stay loose. Save hands together for later.'],
+    ['Hold each shape for four counts, then release. Play root position, first inversion, second inversion and root position again without breaking the pulse.', 'Name the lowest note in each shape. You should hear the same C major chord with C, E or G on the bottom.'],
+    ['Follow the bass for a few phrases. Tap once when you hear a chord change. Then shift your attention to the melody while the bass continues underneath.', 'Pick out one moment that sounds major and one that sounds minor. Replay the transition and listen for what changes. Listening alone is enough today.'],
+  ],
+  'a-minor': [
+    ['Start near middle C. With your right hand, play C–D–E, then pass your thumb under to F. With your left hand, play C through G, then cross finger 3 over your thumb to A. Reverse the fingering on the descent.', 'Spend a minute on each hand, then use the last minute on the less even crossing. Play one note per beat. Can you go up and back without a pause or accent at the thumb?'],
+    ['Start on the A below middle C. Play A–B–C–D–E–F–G–A, then descend. Use one minute per hand. The half steps now fall between B and C, and E and F.', 'Hold the final A. Compare its sound with the C that ended your last scale. You used the same keys but changed which note feels settled.'],
+    ['The tonic is the note that feels like home. Hold a low C and play a few white keys above it, ending on C. Repeat with a low A and finish on A.', 'Try ending a step short of home. Sing the note you expect next and check it at the keyboard. C is the tonic of C major, A of A minor.'],
+    ['Play A–C–E for four beats. Move the low A above E for C–E–A, then move C above A for E–A–C. Play each shape as single notes before sounding it together.', 'Work back down through the shapes. Keep naming the bass note. Finish by comparing A–C–E with C–E–G and listening to their two shared notes.'],
+    ['Hold a low A. Choose three white keys near middle C and use them for a two-beat question. Rest for two beats. Answer it with the same rhythm and a different ending.', 'Try three answers, finishing the last on A. Can you sing your favorite answer and play it again from memory?'],
+  ],
+  'triad-inversions': [
+    ['From each root, play a white key, skip one, play one, skip one, play one. Say root, third, fifth as you build each shape.', 'Release your hand completely between chords. Find each shape again, this time playing all three notes together.'],
+    ['Play C, F and G as single bass notes. Above each, play its triad with the same note at the bottom of the right hand.', 'Change the order to G, C, F. Check that you can name the lowest note before you press the keys.'],
+    ['Start with C–E–G. Lift C to the top for E–G–C, then E to the top for G–C–E. Apply the same move to F and G.', 'Say third or fifth for the lowest note in each inversion. Reverse the move by bringing the highest note down an octave.'],
+    ['Start on C–E–G. Hold C while E moves to F and G moves to A. From C–F–A move down to B–D–G, then home to C–E–G.', 'Repeat with four beats per shape. Watch the highest note travel G–A–G–G and listen for a smooth top voice.'],
+    ['Play E–G–C, A–C–F and D–G–B. Rearrange each into stacked thirds to find the root, then return to the original shape.', 'Play the root alone with your left hand underneath each inversion. Check for C, F and G in that order.'],
+  ],
+  'reading-grand-staff': [
+    ['The bottom treble line is E just above middle C. Move up one line at a time, skipping one white key between notes.', 'Cover the names and read down from the top. Then find the middle line directly and check that it is B.'],
+    ['Start on F above middle C. Point to each space and say its name before playing. Read the spaces down as well as up.', 'Find C in the third space and play it. Check that it is one octave above middle C.'],
+    ['Locate F between the two dots of the bass clef. That is the fourth line from the bottom. Move down by thirds to D, B and G.', 'Read the lines upward again. Can you find F immediately, without starting at the bottom?'],
+    ['Start on the A in the lowest space. Skip one white key to reach each new space. Say A, C, E, G as you go.', 'Read down from G and pause on C. It should sound one octave below middle C.'],
+    ['Play the top bass line A, then B just above it and middle C. From the bottom treble line E, walk down through D to the same C.', 'Alternate approaches without looking at the labels. Both routes should finish on the same physical key.'],
+  ],
+  'key-g-major': [
+    ['Play F natural and then F♯ against a held G. Notice how little distance separates F♯ from G.', 'Find that same pair in three octaves. Say the sharp aloud each time you approach G.'],
+    ['Play G–A–B–C–D–E–F♯–G up and down. Pause on E before the first ascent to plan your black key.', 'Repeat with the other hand. Check that F♯ stays sharp on the descent as well.'],
+    ['Play E–F♯–G–A–B–C–D–E. Compare this with G major, listening to the same notes organized around E.', 'Hold a low E as you descend. Can you hear the pull back to E without raising D?'],
+    ['Build G–B–D, then E–G–B. Try G–B–E for the second chord so that only the highest note moves.', 'Alternate the two chords over G and E bass notes. Listen for D rising to E while G and B stay still.'],
+    ['Recall a short idea from C major. Work out which scale steps you used and play those same steps from G.', 'Compare the rhythm and direction of the two versions. Check any F in the G version against the key signature.'],
+  ],
+  'key-f-major': [
+    ['Play A, B♭ and C in several registers. Notice that B♭ is a half step above A and a whole step below C.', 'Start on C and find B♭ on the way down without touching B natural.'],
+    ['Play F–G–A–B♭–C–D–E–F. Ascending with the right hand, use finger 4 on B♭ and pass the thumb under to C.', 'Reverse the motion as you descend. Repeat slowly with the other hand and listen for an even pulse.'],
+    ['Play D–E–F–G–A–B♭–C–D. Keep C natural. Alternate one octave of F major with one of D natural minor.', 'Find the half steps E–F and A–B♭. Hear how they occupy different places in the two scales.'],
+    ['Play F–A–C, then keep F and A and move C up to D. Add F and D in the bass to clarify each root.', 'Alternate four beats of each chord. Can you hear the change in quality with just one moving upper note?'],
+    ['Play C major and A minor scales, then F major and D minor. Listen to the B natural in the first pair and B♭ in the second.', 'Name the major and minor home notes for each pair before you play the last note.'],
+  ],
+  'triad-colors': [
+    ['Hold C and G. Add E in the middle. Count four half steps from C to E and three from E to G.', 'Release and rebuild the shape twice. Sing E against the outer notes before adding it.'],
+    ['Alternate E and E♭ over the same C and G. Let the third ring long enough to hear how the chord changes.', 'Close your eyes after placing your fingers. Can you identify which version is minor by listening?'],
+    ['Play C–E♭–G♭ as two stacks of three half steps. Compare the lowered fifth with the G in C minor.', 'Alternate minor and diminished without moving C or E♭. Listen for the outer interval narrowing.'],
+    ['Build C–E–G♯ from two stacks of four half steps. Contrast it with C–E–G, changing only the highest note.', 'Compare augmented and diminished. Name the third and fifth of each before checking them on the keyboard.'],
+    ['Play C alone, then sing the third for major, minor, diminished and augmented. Follow each attempt with the complete triad.', 'Group the chords by their thirds. Major and augmented share E, while minor and diminished share E♭.'],
+  ],
+  'seventh-chords': [
+    ['Play C–E–G first, then add B above. Alternate the triad and the four-note chord without changing the lower three notes.', 'Play B against the next C above. Listen for the half step that separates the major seventh from the octave.'],
+    ['Alternate C–E–G–B and C–E–G–B♭. Sing the changing note as it moves down a half step.', 'Isolate E and B♭. Move them to F and A and listen for the tension resolving.'],
+    ['Play C–E♭–G–B♭ slowly. Compare with C7 by moving only E♭ back to E.', 'Play just the third and seventh of both chords. Identify which note gives Cm7 its minor quality.'],
+    ['Keep a low C sounding. Compare E–B, E–B♭ and E♭–B♭ above it, then fill in the fifth.', 'Name each chord from its third and seventh. Repeat in reverse order without changing the bass.'],
+    ['For Cmaj7 use C–E–G–B, E–G–B–C, G–B–C–E and B–C–E–G. Roll the notes if a shape feels wide.', 'Move back down through the four positions. Identify the bass note and the root separately each time.'],
+  ],
+  'circle-fifths': [
+    ['Count seven half steps from C to G, then from G to D. Play each pair together and listen to the open sound of a fifth.', 'Start from D and work back down two fifths. Check that you arrive at your starting C.'],
+    ['Play C major on white keys. In G major, use F♯. In D major, keep F♯ and add C♯. Compare with F major, which uses B♭.', 'Name the altered notes before playing each octave. Check that each scale ends with a half step into its tonic.'],
+    ['The I chord is built on the first note of the key. Play C–E–G, G–B–D and F–A–C above their roots.', 'Pick a key at random and sing its root. Can you build the chord without first running the scale?'],
+    ['From C, G, D and F, move down three half steps. Play a minor triad from each landing note.', 'Check your roots against A, E, B and D. Each minor key shares the key signature of its major partner.'],
+    ['Pick G, D or F. Name its key signature, play the scale and land on its I chord.', 'Find its relative minor and return to the major tonic. Repeat the trickiest change without looking at the names.'],
+  ],
+  'major-ii-v-i': [
+    ['In C major, ii, V and I start on scale degrees 2, 5 and 1. Build D–F–A–C, G–B–D–F and C–E–G–B.', 'Play four counts per chord. Name the root and quality before moving on. Listen for the release into Cmaj7.'],
+    ['Place your left hand below middle C. Hold D for four counts, G for four and C for four. Keep counting through each move.', 'Add just the right-hand third of each chord, F, B and E. Keep the bass steady when the upper note changes.'],
+    ['Use the left-hand roots D, G and C. With the right hand play F–C, F–B and E–B. These pairs supply each chord’s third and seventh.', 'Watch C fall to B while F holds, then F fall to E while B holds. Repeat without lifting the common finger.'],
+    ['Hum the top voice C–B–B while playing the roots. Repeat with the lower voice F–F–E.', 'Leave out the last right-hand pair. Sing where you expect it to land, then play E–B to check.'],
+    ['Give each chord four beats. Choose two notes from that chord and leave a rest before the next change. Aim for a nearby note in the next chord.', 'Repeat one rhythm across all three chords. Check that the first note after each change belongs to the new chord.'],
+  ],
+  'minor-scales': [
+    ['Play A–B–C–D–E–F–G–A. Mark the half steps B–C and E–F by holding each pair briefly.', 'Play down again with an even pulse. Remember the sound of G natural before changing it.'],
+    ['Play A–B–C–D–E–F–G♯–A. Isolate F to G♯ and count the three half steps between them.', 'Alternate natural and harmonic minor. Listen for the smaller final step from G♯ to A.'],
+    ['Play A–B–C–D–E–F♯–G♯–A. Compare the upper four notes with harmonic minor, keeping the lower five unchanged.', 'Play E through A in each version. Which change removed the wide gap above F?'],
+    ['Descend A–G♯–F♯–E–D–C–B–A. Follow it with natural minor, lowering both altered notes.', 'Play up and down without pausing at the top. Check the same F♯ and G♯ appear in both directions for jazz melodic minor.'],
+    ['Choose one altered note and place it just before a resting note. Make a two-beat idea, then leave two beats of silence.', 'Play the idea again using the natural version of that note. Decide which gives the ending the pull you want.'],
+  ],
+  'minor-ii-v-i': [
+    ['Bø7 means B half-diminished seventh. Start with B–D–F, then add A above. Try B in the left hand and D–F–A in the right.', 'Compare B–D–F♯–A with B–D–F–A. Listen for the lowered fifth that distinguishes Bø7 from Bm7.'],
+    ['Play E in the bass with G♯–B–D above. Move the bass to A and the upper notes to A–C–E.', 'Isolate G♯ moving up to A. Repeat with the bass and listen for the arrival in A minor.'],
+    ['Under B, E and A bass notes, try D–F–A, D–E–G♯ and C–E–A in the right hand. Keep D still first, then E.', 'Play one voice at a time, then combine them. Check that no right-hand finger needs to travel more than a whole step.'],
+    ['Play each bass note for four beats. Hum along once, then sing each new root before playing it.', 'Play only the right-hand shapes. Can you still hear and sing B, E and A underneath?'],
+    ['Give Bø7 and E7 two beats each, then leave a full bar for Am. Choose a note from each chord and vary how long you hold it.', 'Repeat the rhythm with a different ending. Listen for a clear arrival on A, C or E in the second bar.'],
+  ],
+  'autumn-leaves': [
+    ['Follow the lowest instrument for one phrase. Tap a steady beat while the bass moves, then listen again for places where the harmony settles.', 'Pick a change you can recognize on a second listen. Does the arrival sound major or minor to you?'],
+    ['Count groups of four beats with the recording. Mark a stroke for each measure and circle the start of each new phrase on your own chart.', 'Replay a short passage and count into the next phrase. Check where the melody enters relative to the first beat.'],
+    ['Check that your chart matches the key of your recording. Choose one short passage, read each chord symbol and play only its root at the change.', 'Mute your playing for one measure and come back in on the next change. If you lose your place, shorten the passage.'],
+    ['Choose two neighboring chords from your chart. Put each root in your left hand and the third and seventh in your right. Keep shared notes in place.', 'Play slowly without the recording, then rejoin it. Drop back to roots whenever the added notes interrupt the pulse.'],
+    ['Use your recording to hear the first phrase. Pause, take a breath and sing its shape from memory. Tap the beat as you sing.', 'Replay the phrase. Compare the timing of your entrance and the length of your final note, then try once more.'],
+  ],
+  'phrasing-blues': [
+    ['Play the C blues scale up and down with a steady beat. Slow down around F–G♭–G so all three notes stay distinct.', 'Compare the sound of a held G♭ with a quick move through it to G. Keep your hand loose.'],
+    ['Count four beats aloud. Use the first two for a question on just two blues-scale notes and the last two for silence.', 'Repeat the same question twice. Can you keep its rhythm while changing only the last pitch?'],
+    ['Play your question, count two silent beats and answer with a contrasting rhythm. Keep tapping during the silence.', 'Try a longer gap. Check that the answer still lands where you planned it.'],
+    ['Keep the first few notes and their rhythm identical. Change only the ending on the second pass, then return to your original idea.', 'Record or sing both versions. Which part makes the two phrases sound related?'],
+    ['Hold a C major chord or a low C. End the same short idea first on C, then on E, then on G.', 'Choose the ending you like. Play it once more and leave a full bar of space after it.'],
+  ],
+  'creative-grooves': [
+    ['Set a comfortable pulse and count four beats per chord. Start with one attack on beat one, letting each chord ring through the bar.', 'Repeat four loops. Check that the return to the first chord takes exactly as long as the move to the second.'],
+    ['Play the root on beats one and three. Shorten the second note, then try delaying it to the “and” after three.', 'Pick one rhythm and keep it unchanged through both chords. Listen for steady space between attacks.'],
+    ['Find a rest in the bass part. Fill it with one or two chord tones in your right hand, then leave room for the next bass note.', 'Try the same response over both chords, changing only the notes that need to move. Can the bass keep going independently?'],
+    ['Count yourself in and play four loops without stopping. If recording MIDI, keep the first take unedited so you can hear the timing.', 'Listen to the join between loops. Without a recorder, play just the last beat and the next downbeat several times.'],
+    ['Listen once for timing and once for the balance between your hands. Choose one change, such as a shorter bass note or a later response.', 'Try that change for two loops. Write down which version you prefer and one thing to revisit next time.'],
+  ],
+};

@@ -242,3 +242,23 @@
   .section-nav { gap: 2px 16px; }
   .section-nav a { font-size: 13px; }
 }
+
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-right: 3px; }
+.section-title h1 { min-width: 0; overflow-wrap: anywhere; }
+.section-title span { white-space: nowrap; color: #827970; font: 500 clamp(22px, 3vw, 40px)/1 var(--serif); letter-spacing: -.035em; }
+.today .section-guide p { margin: 0; font: inherit; color: inherit; }
+.today .section-guide .guide-intro { font-size: 22px; line-height: 1.45; }
+.guide-detail { margin-top: 26px; font: 400 17px/1.65 var(--serif); }
+.guide-detail h3 { margin: 0 0 7px; font: 700 12px/1.4 'DM Sans', sans-serif; letter-spacing: .09em; color: var(--wine); text-transform: uppercase; }
+.scale-chart { margin: 24px 0 0; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper2); }
+.scale-chart table { width: 100%; border-collapse: collapse; text-align: center; font: 500 16px/1.35 'DM Sans',sans-serif; font-variant-numeric: tabular-nums; }
+.scale-chart tr { border-bottom: 1px solid var(--line); }
+.scale-chart :is(th, td) { padding: 7px 0; width: 10%; }
+.scale-chart th:first-child { width: 20%; text-align: left; font-size: 13px; color: var(--muted); }
+.scale-chart thead th:not(:first-child) { font: 600 20px var(--serif); color: var(--wine); }
+.scale-chart figcaption { margin-top: 12px; font: 400 13px/1.5 'DM Sans',sans-serif; color: var(--muted); }
+@media (max-width: 600px) {
+  .scale-chart { padding: 8px; }
+  .scale-chart thead th:not(:first-child) { font-size: 16px; }
+  .today .section-guide .guide-intro { font-size: 19px; }
+}
