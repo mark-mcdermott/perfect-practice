@@ -90,3 +90,13 @@
 
 .timer-pause { position: absolute; inset: 0; border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .timer-pause:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+.timer-actions[data-revealed="false"]:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: none) {
+  .timer-panel:not(:has(.timer-pause)) .timer-actions[data-revealed] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

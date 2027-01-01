@@ -65,6 +65,7 @@ function PracticeSchedule({ lessonId }: { lessonId: string }) {
 
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  const [timerHovered, setTimerHovered] = useState(false);
   const [restart, setRestart] = useState(0);
   const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Dashboard'); const [notice, setNotice] = useState('');
   const [expanded, setExpanded] = useState(false); const [settingsOpen, setSettingsOpen] = useState(false);
@@ -177,7 +178,8 @@ function App() {
             {(!activeLesson || showTriad) && <div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div>}
           </div>
         )}
-          <div className="timer-panel"><div className="timer-ring" style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
+          <div className="timer-panel" onPointerLeave={() => setTimerHovered(false)}>
+            <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
               {running && <button className="timer-pause" aria-label="Pause practice" title="Pause practice" onClick={() => setRunning(false)} />}
             </div>
             {!running && (
@@ -190,7 +192,7 @@ function App() {
             )}
             {!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
           {isToday && (running || timer < lesson.duration * 60) && (
-            <div className="timer-actions">
+            <div className="timer-actions" data-revealed={timerHovered}>
               {timer > 0 && (
                 <button aria-label="Restart section timer" title="Restart section timer" onClick={() => resetTimer(false)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>
