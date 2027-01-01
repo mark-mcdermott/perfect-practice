@@ -1,5 +1,5 @@
 import { duration } from './practiceTime';
-import { trackFor } from '../server/quests';
+import { quests, trackFor } from '../server/quests';
 import { useState } from 'react';
 import { lessons, phaseNames } from '../server/lessons';
 
@@ -78,6 +78,9 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
   for (const item of progress) {
     if (item.completedAt) completedOn.set(item.lessonId, localDay(item.completedAt));
   }
+  const completedQuests = quests.filter(quest =>
+    quest.lessons.length > 0 && quest.lessons.every(lesson => completedOn.has(lesson.id))
+  ).length;
   const canGoBack = entries.some(entry => Date.parse(entry.practicedAt) < week[0].date.getTime());
   return <div className="library-page practice-report">
     <h1>Progress</h1>
@@ -85,6 +88,7 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
       <div><dt>Days practiced</dt><dd>{days}</dd></div>
       <div><dt>Time logged</dt><dd>{duration(minutes)}</dd></div>
       <div><dt>Main lessons complete</dt><dd>{completed.size} <span>of {lessons.length}</span></dd></div>
+      <div><dt>Side Quests complete</dt><dd>{completedQuests} <span>of {quests.length}</span></dd></div>
     </dl>
     <div className="report-grid">
       <section className="card">
