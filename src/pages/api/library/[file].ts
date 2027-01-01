@@ -1,8 +1,30 @@
-import { get, put } from '@vercel/blob';
+import { get, put, issueSignedToken, presignUrl } from '@vercel/blob';
 import { ADMIN_EMAIL } from 'astro:env/server';
 import type { APIRoute } from 'astro';
 import { createHash } from 'node:crypto';
 import { signedInUser } from '../../../server/account';
+
+const jam = new Map([
+  ['funky-jam.mp4', {type:'video/mp4', size:20576737}],
+  ['funky-jam.mp3', {type:'audio/mpeg', size:3137965}],
+]);
+
+const jamPath = (file: string) => 'thiago-gomes/funky-jam/'+file;
+
+// Authorize a single private upload without proxying a large video through the app.
+export const POST: APIRoute = async ({request,params,url}) => {
+  const user = await signedInUser(request);
+  if (!user || !ADMIN_EMAIL || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+      request.headers.get('origin') !== url.origin) return new Response(null,{status:403});
+  const file = params.file ?? '';
+  const media = jam.get(file);
+  if (!media) return new Response(null,{status:404});
+  const scope = {pathname:jamPath(file),validUntil:Date.now()+300000,
+    allowedContentTypes:[media.type],maximumSizeInBytes:media.size};
+  const token = await issueSignedToken({...scope,operations:['put']});
+  const upload = await presignUrl(token,{...scope,operation:'put',access:'private',allowOverwrite:false,addRandomSuffix:false});
+  return Response.json(upload,{headers:{'Cache-Control':'private, no-store'}});
+};
 
 const originals = new Map([
   ['recording.mp3', { type: 'audio/mpeg', size: 2056228, hash: '5182bf12b64d1220b12c6f7aa22240756c257ec12f997aa98154925100b8e4b6' }],
@@ -28,29 +50,27 @@ export const GET: APIRoute = async ({ request, params, url }) => {
   const headers = new Headers({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});
   const user = await signedInUser(request);
   if (!user || !ADMIN_EMAIL || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return new Response(null,{status:401,headers});
-  const original = originals.get(params.file ?? '');
+  const file = params.file ?? '';
+  const original = jam.get(file) ?? originals.get(file);
   if (!original) return new Response(null,{status:404,headers});
-  const result = await get('samashi/ugly-sweater/'+params.file,{access:'private'});
+  const pathname = jam.has(file) ? jamPath(file) : 'samashi/ugly-sweater/'+file;
+  const filename = (jam.has(file) ? 'thiago-gomes-' : 'ugly-sweater-samashi-')+file;
+  const size = original.size;
+  const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/);
+  const start = range && range[1] ? Number(range[1]) : range ? Math.max(0,size-Number(range[2])) : 0;
+  const end = range?.[1] && range[2] ? Math.min(size-1,Number(range[2])) : size-1;
+  if (start > end) {
+    headers.set('Content-Range','bytes */'+size);
+    return new Response(null,{status:416,headers});
+  }
+  const result = await get(pathname,{access:'private',abortSignal:request.signal,
+    headers:range ? {Range:`bytes=${start}-${end}`} : {}});
   if (!result?.stream) return new Response(null,{status:404,headers});
   headers.set('Content-Type',original.type);
   headers.set('Accept-Ranges','bytes');
-  if (url.searchParams.has('download')) headers.set('Content-Disposition','attachment; filename="ugly-sweater-samashi-'+params.file+'"');
-  const range = request.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/);
-  const size = original.size;
-  if (range) {
-    const start = Number(range[1]);
-    const end = range[2] ? Math.min(size-1,Number(range[2])) : size-1;
-    if (start > end) {
-      await result.stream.cancel();
-      headers.set('Content-Range','bytes */'+size);
-      return new Response(null,{status:416,headers});
-    }
-    headers.set('Content-Range',`bytes ${start}-${end}/${size}`);
-    headers.set('Content-Length',String(end-start+1));
-    const body = start===0 && end===size-1 ? result.stream :
-      (await new Response(result.stream).arrayBuffer()).slice(start,end+1);
-    return new Response(body,{status:206,headers});
-  }
-  headers.set('Content-Length',String(size));
-  return new Response(result.stream,{headers});
+  if (url.searchParams.has('download')) headers.set('Content-Disposition','attachment; filename="'+filename+'"');
+  const partial = result.headers.get('content-range');
+  if (partial) headers.set('Content-Range',partial);
+  if (result.blob.size != null) headers.set('Content-Length',String(result.blob.size));
+  return new Response(result.stream,{status:partial ? 206 : 200,headers});
 };

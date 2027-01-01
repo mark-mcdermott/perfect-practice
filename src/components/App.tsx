@@ -1,3 +1,4 @@
+import { FunkyJam } from './FunkyJam';
 import { Stopwatch } from './Stopwatch';
 import { practiceLog, duration, type ClockAction } from './practiceTime';
 import { SideQuests, StepReference } from './SideQuests';
@@ -391,6 +392,10 @@ function App() {
       ) : view === 'Repertoire' ? (
         <section className="library-page">
           <h1>{view}</h1>
+          <section className="card" id="funky-jam" style={{padding:24,marginBottom:20}}>
+            <FunkyJam/>
+            <p><a className="quest-back" href="/lesson?plan=funk-phatty">Practice with the Little Phatty lesson →</a></p>
+          </section>
           <article className="card" style={{padding:24}}>
             <small>Samashi · Drum kit · 70 BPM</small><h2>Ugly Sweater</h2>
             <audio controls preload="none" aria-label="Ugly Sweater" src="/api/library/recording.mp3" style={{width:'100%',marginBlock:16}}/>

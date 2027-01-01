@@ -1,3 +1,4 @@
+import { FunkyJam } from './FunkyJam';
 import {useEffect,useRef,useState} from 'react';
 
 const defaults=[180,2,300,2,0,0];
@@ -46,7 +47,7 @@ export function BassLab({id}:{id:string}){
   }
   return <section className="card keys-lab effects-lab">
     <header><h3>Bass workshop</h3><button onClick={()=>setPatch({square:false,values:defaults})}>Reset</button></header>
-    {id==='funk-phatty'&&<p><a href="https://www.youtube.com/watch?v=a57VrjEOBn4" target="_blank" rel="noreferrer">Open Little Phatty reference ↗</a></p>}
+    {id==='funk-phatty' && <FunkyJam/>}
     <small>Single-note study · simplified synth. Adjust a control and replay to hear the change. Sweep starts above cutoff and falls back over the decay time.</small>
     <div className="keys-controls">{['Saw','Square'].map((label,i)=><button key={label} aria-pressed={patch.square===!!i} onClick={()=>setPatch({...patch,square:!!i})}>{label}</button>)}</div>
     {controls.map(([name,min,max,step,unit],i)=><label className="fx-slider" key={name}>{name}
