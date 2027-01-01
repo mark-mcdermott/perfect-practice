@@ -1,3 +1,4 @@
+import { CoverLog } from './CoverLog';
 import { KeysLab } from './KeysLab';
 import { DrumStudy } from './DrumStudy';
 import { TimingLab } from './TimingLab';
@@ -18,6 +19,11 @@ function QuestArt({ id }: { id: string }) {
       <path d="M9 31h102v32H9z" fill="#fff6e4"/>
       {[1,2,3,4,5,6,7].map(i=><path key={i} d={`M${9+i*12.75} 31v32`} stroke="#372821" strokeWidth={[3,7].includes(i)?1:6} strokeDasharray="20 12"/>)}
       {[16,26,36].map(x=><circle key={x} cx={x} cy="22" r="3" fill="#deb071"/>)}
+    </> : id === 'smooth-criminal' ? <>
+      <circle cx="60" cy="40" r="35" fill="#382922"/>
+      <circle cx="60" cy="40" r="26" fill="none" stroke="#bd822c"/>
+      <circle cx="60" cy="40" r="15" fill="#912f33"/>
+      <path d="M56 32v16l12-8z" fill="#fff5e2"/>
     </> : id === 'drums' ? <>
       {[29,37,45,53,61].map(y => <path key={y} d={`M6 ${y}H114`} stroke="#b59d80"/>)}
       {[18,46,74,102].map((x,i) => <g key={x} transform={`translate(${x},0)`} fill="#751e20">
@@ -91,6 +97,7 @@ const patterns: Record<string, [string, number[]][]> = {
 };
 
 export function StepReference({ id }: { id: string }) {
+  if (id.startsWith('sc-')) return <CoverLog id={id}/>;
   if (id.startsWith('keys-')) return <KeysLab key={id} id={id}/>;
   if (id.startsWith('kit-')) return <DrumStudy key={id} id={id}/>;
   if (['beats-pocket','beats-swing','tr08-pocket'].includes(id)) return <TimingLab key={id} pocket={id === 'beats-pocket'} />;

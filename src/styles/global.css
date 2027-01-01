@@ -424,3 +424,9 @@
 .keys-options button { background:#f5ebdb; border-radius:8px; padding:16px 8px; color:var(--wine) }
 .keys-lab small,.keys-lab header span { color:var(--muted); line-height:1.5 }
 .keys-lab p { margin:14px 0 }
+
+.cover-log a { color:var(--wine); font-weight:600; text-decoration:underline; text-underline-offset:3px }
+.cover-log label { display:block; margin:8px 0; font-weight:600 }
+.cover-log input,.cover-log textarea,.cover-log select { width:100%; margin-top:5px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fffaf2; color:var(--ink); font:inherit; font-weight:400 }
+.cover-log select { flex:1 1 170px; min-width:0; margin:0 }
+.cover-log textarea { resize:vertical }
