@@ -361,3 +361,26 @@
   .quest-card > span { display: none; }
   .step-reference div { gap: 2px; font-size: 10px; }
 }
+
+.quest-review { margin-top: 38px; border-block: 1px solid var(--line); padding: 18px 0; }
+.quest-review summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.quest-review a { display: block; width: fit-content; margin-top: 16px; color: var(--wine); }
+.timing-lab { grid-column: 1; padding: 20px; margin: 16px 0; min-width: 0; }
+.timing-lab header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.timing-lab h3 { font: 600 21px/1.2 var(--serif); margin: 0; }
+.timing-lab p, .timing-lab small { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.timing-ruler { position: relative; height: 42px; margin: 20px 4px; background: repeating-linear-gradient(90deg,var(--line) 0 1px, transparent 1px 6.25%); border-right: 1px solid var(--line); }
+.timing-ruler i, .timing-ruler b { position: absolute; width: 6px; margin-left: -3px; top: 4px; height: 20px; border-radius: 3px; background: var(--wine); }
+.timing-ruler b { top: 28px; height: 12px; background: var(--gold); }
+.timing-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.timing-controls button[aria-pressed] { padding: 9px; font-size: 13px; border-radius: 9px; background: none; border: 1px solid var(--line); }
+.timing-controls button[aria-pressed=true] { background: #eadbc5; color: var(--wine); font-weight: 600; }
+.timing-lab label { display: block; margin-top: 20px; font-size: 14px; }
+.timing-lab label span { float: right; color: var(--wine); }
+.timing-lab input { accent-color: var(--wine); }
+.timing-lab input[type=range] { width: 100%; margin: 10px 0 0; }
+@media(max-width: 480px) {
+  .timing-lab { padding: 14px; }
+  .timing-controls { gap: 5px; }
+  .timing-controls button[aria-pressed] { padding: 8px 6px; font-size: 12px; }
+}

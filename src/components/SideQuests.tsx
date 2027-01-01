@@ -1,4 +1,5 @@
-import { quests, type QuestLesson } from '../server/quests';
+import { TimingLab } from './TimingLab';
+import { quests, refreshers, type QuestLesson } from '../server/quests';
 import type { Progress } from './ProgressPage';
 
 const manual = 'https://static.roland.com/assets/media/pdf/TR-08_eng04_W.pdf';
@@ -21,6 +22,7 @@ function QuestArt({ id }: { id: string }) {
 
 export function SideQuests({ progress, trackId }: { progress: Progress[]; trackId: string | null }) {
   const track = quests.find(q => q.id === trackId);
+  const basics = refreshers.find(q => q.id === trackId);
   const saved = (id: string) => progress.find(p => p.lessonId === id);
   const count = (items: QuestLesson[]) => items.filter(item => saved(item.id)?.completedAt).length;
   if (!track) return <section className="library-page quest-library">
@@ -53,11 +55,21 @@ export function SideQuests({ progress, trackId }: { progress: Progress[]; trackI
         })}</div>
       </section>;
     })}
+    {basics && <details className="quest-review">
+      <summary>Optional review · Foundations</summary>
+      {basics.lessons.map(item => <a key={item.id} href={`/lesson?plan=${item.id}`}>
+        {item.title} {saved(item.id)?.completedAt ? '✓' : '→'}
+      </a>)}
+    </details>}
     {track.id === 'tr-08' && <a className="manual-link" href={manual} target="_blank" rel="noopener noreferrer">Roland TR-08 owner’s manual ↗</a>}
   </section>;
 }
 
 const patterns: Record<string, [string, number[]][]> = {
+  'tr08-two-parts': [['BD · 1', [1,9]], ['SD · 1', [5,13]], ['BD · 2', [1,9]], ['SD · 2', [5,13,16]]],
+  'tr08-cues': [['Snare', [13,15,16]]],
+  'beats-trap': [['Kick', [1,7,12]], ['Clap', [9]], ['Hat', [1,3,5,9,11,13,15]]],
+  'beats-phonk': [['Kick', [1,8,11]], ['Snare', [5,13]], ['Drift kick', [1,5,9,13]], ['Offbeat', [3,7,11,15]]],
   'tr08-steps': [['BD', [1,9]], ['SD', [5,13]], ['Hat', [1,5,9,13]]],
   'drums-grid': [['Beat', [1,5,9,13]], ['And', [3,7,11,15]]],
   'drums-backbeat': [['Kick', [1,9]], ['Snare', [5,13]], ['Hat', [1,3,5,7,9,11,13,15]]],
@@ -66,10 +78,11 @@ const patterns: Record<string, [string, number[]][]> = {
 };
 
 export function StepReference({ id }: { id: string }) {
+  if (['beats-pocket','beats-swing','tr08-pocket'].includes(id)) return <TimingLab key={id} pocket={id === 'beats-pocket'} />;
   const rows = patterns[id];
   if (!rows) return null;
   return <figure className="step-reference">
-    <figcaption>{id === 'drums-space' ? 'Compare the second kick' : id === 'drums-fill' ? 'Bar four' : 'One bar · 16 steps'}</figcaption>
+    <figcaption>{id === 'tr08-two-parts' ? 'Parts 1 and 2 · local step numbers' : id === 'tr08-cues' ? 'Fill · snare pickup' : id === 'beats-phonk' ? 'Loose pocket vs. drift · compare pairs' : id === 'beats-trap' ? 'Half-time · before the roll' : id === 'drums-space' ? 'Compare the second kick' : id === 'drums-fill' ? 'Bar four' : 'One bar · 16 steps'}</figcaption>
     <div aria-hidden="true"><span/>{Array.from({length:16}, (_,i) => <span key={i}>{i+1}</span>)}</div>
     {rows.map(([name, steps]) => <div key={name} aria-label={name + ' on steps ' + steps.join(', ')}>
       <strong>{name}</strong>{Array.from({length:16}, (_,i) => <i key={i} className={steps.includes(i+1) ? 'hit' : ''}/>)}

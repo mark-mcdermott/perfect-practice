@@ -7,7 +7,7 @@ function unit(id: string, phase: number, title: string, subtitle: string, notes:
   return { id, phase, title, subtitle, notes, exercises, duration: 15, focus: subtitle, steps: exercises.map(e => e[1]) };
 }
 
-export const quests = [
+const original = [
   {
     id: 'tr-08', title: 'TR-08', description: 'Get comfortable with the panel, build a beat and play a fill.',
     phases: ['Meet the machine', 'Write and perform'],
@@ -112,7 +112,90 @@ export const quests = [
   },
 ];
 
-export const questLessons = quests.flatMap(track => track.lessons);
+const machine = {
+  id: 'tr-08', title: 'TR-08',
+  description: 'Copy a pattern, extend it with 2nd Part and cue fills on demand.',
+  phases: ['Pattern editing', 'Performance'],
+  lessons: [
+    unit('tr08-copy', 1, 'Copy without losing the original', 'Slot to slot, then A to B.', 'Use a known source and a disposable destination in the same bank. Copying overwrites the destination. Back up anything important first. If unsure, rehearse the button sequence without confirming.', [
+      ['Two slots', 'Identify your source and a disposable destination', 'In MANUAL PLAY, audition two BASIC RHYTHM numbers in one bank. Check A and B on both. Write down “from ___ to ___”. Stop playback. In this example 3 is the original and 7 is spare. Substitute your own numbers.', 'Which slot can you overwrite? If you cannot positively identify it, practice the gestures without pressing START/STOP.'],
+      ['Dry run', 'Select the destination first and cancel a copy', 'Select your disposable destination, then switch to PATTERN WRITE 1ST PART while stopped. Hold TAP. Still holding it, press the source number. Release TAP before touching START/STOP to cancel.', 'For 3 → 7, you start on 7 and press 3 while holding TAP. Repeat the order aloud.'],
+      ['Copy', 'Copy the pattern into the spare slot', 'Stopped in either PATTERN WRITE position, confirm the disposable destination is selected. Hold TAP continuously, press the source number, then press START/STOP while still holding TAP. Release TAP after the command.', 'In MANUAL PLAY compare the copy with the source. Check both variations before editing anything.'],
+      ['A to B', 'Duplicate A into a disposable B variation', 'Select the copied pattern and stop. Only proceed if B can be overwritten. In PATTERN WRITE 1ST PART, hold TAP and turn VALUE until A-b appears. Keep holding TAP and press START/STOP to confirm. Release TAP. The reverse direction is b-A.', 'If the direction looks wrong, release TAP before confirming. Audition A and B separately. They should match.'],
+      ['Prove it', 'Make one change on the copy only', 'On the disposable copy select B, enter PATTERN WRITE 1ST PART, start and select SD. Toggle one known step. Stop and return to MANUAL PLAY. Switch BASIC-VARIATION to AB.', 'Hear the edit on every second pass. Return to the source and verify that it still sounds the way it did.'],
+    ]),
+    unit('tr08-two-parts', 1, 'Unlock 2nd Part', 'Build one 32-step pattern with a different ending.', 'Parts run in sequence inside one pattern. A and B are alternate versions of that pattern. Part lengths are shared across A and B. Work only on a disposable pattern where both variations are safe to change.', [
+      ['Prepare', 'Start with a disposable 16 + 0 pattern', 'Verify the bank, basic rhythm number and both variations. Only on a spare pattern, stop, choose PATTERN CLEAR, reselect that rhythm and choose A. Press CLEAR once. This erases both parts of the selected variation. Skip clearing if you already have a fresh slot.', 'A cleared position starts with 16 steps in part 1 and zero in part 2. That explains why turning the mode dial alone can seem to do nothing.'],
+      ['Division', 'Set four steps per beat', 'Use a disposable slot. Switch to PATTERN WRITE 1ST PART and start playback. Set PRE-SCALE to the panel marking for four steps per beat, then tap CLEAR to apply it while writing. Keep the first part at 16 steps.', 'At this division, sixteen steps give four beats. The same sixteen buttons will address the next four beats after you enable part 2.'],
+      ['Extend', 'Add sixteen steps to the second part', 'While running in your scratch pattern, turn MODE to PATTERN WRITE 2ND PART. Hold CLEAR and press step 16. This sets the length of part 2. It also affects the other variation’s length.', 'Count eight beats to a full return. The step lights traverse the row twice. The selector chooses which half you edit while playback continues through both.'],
+      ['Write both', 'Give each half a distinct last beat', 'In 1ST PART enter BD on 1 and 9 and SD on 5 and 13. Switch to 2ND PART and repeat those local numbers. In part 2 only, add SD on 16. Stop and listen in MANUAL PLAY on A.', 'The extra hit belongs at global step 32. If it happens every bar, check for matching edits in both halves. If bar two is silent, enter its notes separately.'],
+      ['Recall', 'Explain how to shorten or disable part 2', 'On the disposable pattern only, return to running PATTERN WRITE 2ND PART. CLEAR plus step 8 makes the second half two beats long. CLEAR plus TAP sets its length to zero. Leave your finished 32-step take intact if you prefer.', 'For a full second bar choose 16 again. Verify its hits. Stop playback. Can you explain 1ST/2ND PART versus BASIC-VARIATION A/B?'],
+    ]),
+    unit('tr08-cues', 2, 'Fills that land on one', 'Learn the cue window, then write a custom transition.', 'Begin in MANUAL PLAY with a one-bar basic rhythm. Set the measures selector to MANUAL. Use a different sounding fill so you can hear exactly where it enters.', [
+      ['Pick a fill', 'Select a fill independently of the main variation', 'Start the main loop. Choose one of the four INTRO/FILL IN positions on buttons 13–16. Set I/F-VARIATION to A. Keep BASIC-VARIATION fixed while you compare the fills.', 'Tap once on beat three to hear the chosen fill next measure. Which switch changes just the fill?'],
+      ['Early cue', 'Trigger a partial-bar fill on purpose', 'Count one bar out loud. Press TAP during beat one of the next bar. Listen for the machine to move into the fill from beat two of that same bar.', 'Try twice. If you hear a whole additional measure before the fill, move your cue earlier into beat one.'],
+      ['Full bar', 'Queue a full fill from beat three', 'Wait for the main pattern. Press TAP once during beat three. A cue from beat two onward schedules the fill for the following measure. Count through its return.', 'Alternate early and late cues. Predict the entry before each press.'],
+      ['Custom fill', 'Write a pickup in a spare fill position', 'Stop. Confirm an unused 16-step INTRO/FILL IN position and I/F variation. In PATTERN WRITE 1ST PART select that fill and start. Select SD and enter steps 13, 15 and 16 on an empty row. Stop. Return to MANUAL PLAY, reselect the main rhythm, start and cue that fill.', 'Keep the downbeat of the returning pattern clear. If no fill slot is safe to edit, do this with a factory fill and practice cue timing instead.'],
+      ['Auto and intro', 'Compare automatic fills with a one-shot intro', 'In MANUAL PLAY select a four-measure interval and listen through two cycles. Return it to MANUAL and stop. Select a fill and variation, press TAP while stopped, then START/STOP to open with the intro.', 'The intro should play once before the main rhythm. Stop and start again without arming the intro.'],
+    ]),
+    unit('tr08-pocket', 2, 'Shuffle, substeps and performance', 'Separate a global timing change from a single delayed hit.', 'Use your disposable one-bar copy. Put hats on all sixteen steps so shuffle is obvious. Record the original shuffle value before changing it.', [
+      ['Reference', 'Make a straight reference pass', 'In MANUAL PLAY run a steady pattern with sixteenth hats and a simple backbeat. Hold BANK/TEMPO/SHUFFLE and turn FINE/VALUE to inspect the shuffle setting. Note it, then dial to zero.', 'Count four even subdivisions per beat. Leave the tempo fixed for the rest of the comparison.'],
+      ['Shuffle', 'Compare zero with two increasing shuffle settings', 'Hold BANK/TEMPO/SHUFFLE and turn FINE/VALUE a little in the positive direction. Listen for two bars, then increase again. The dial value is device-specific. Do not copy a DAW swing percentage directly.', 'Return to zero. Listen to the spaces between hats rather than the bar length. Choose the smallest setting that makes a useful difference.'],
+      ['Substep', 'Place a hit halfway between grid positions', 'On a disposable copy at zero shuffle, run PATTERN WRITE 1ST PART. Select a closed hat. Pick an empty step near the end. Hold MENU/SUB STEP and press that step to place a hit half a step later.', 'At four steps per beat this is a thirty-second-note offset. Contrast the single extra tick with the repeating change made by shuffle.'],
+      ['A/B test', 'Turn a plain variation into an answer', 'With a spare B, copy A to B using TAP and VALUE set to A-b, keeping TAP held through START/STOP in stopped pattern write mode. Edit B only. Add a pickup or leave out the last kick. Audition AB in MANUAL PLAY.', 'Keep the shuffle fixed for both versions. Can you hear the local edit on the second pass?'],
+      ['Perform', 'Run eight measures with a deliberate transition', 'Start on A. After two measures switch to AB, then choose B. On beat three of bar seven cue a full fill for bar eight. Return to A for the next downbeat.', 'Stop and restore the original shuffle value. Repeat once without looking at these instructions.'],
+    ]),
+  ],
+};
+
+const beats = {
+  id: 'drum-patterns', title: 'Drum Patterns',
+  description: 'Hear shuffle, program trap rolls, explore phonk and build a deliberately loose pocket.',
+  phases: ['Timing and pocket', 'Style studies', 'Arrangement'],
+  lessons: [
+    unit('beats-swing', 1, 'Shuffle you can hear', 'Compare straight, swung and triplet timing at the same tempo.', 'Start with a beat you already know. Use a sequencer at 90 BPM with a sixteenth-note grid. In these exercises the percentage describes where the second hit falls inside each pair.', [
+      ['Control', 'Set up a backbeat with sixteen quiet hats', 'Keep a familiar kick and snare. Fill the hat row with sixteenths. Accentuate each beat lightly. Compare the timing demo at 50% and 60% before touching your sequencer.', 'Tap your foot on the quarter notes. The space between foot taps stays the same.'],
+      ['Pairs', 'Delay alternate sixteenths to 58%', 'Group steps 1–2, 3–4 and so on. Keep the odd steps fixed. In each pair, move the second hit from halfway to 58% of the pair. At 90 BPM this is about 27 ms later.', 'Count “1 e and a”. The e and a move later. The downbeat and “and” stay fixed.'],
+      ['Division', 'Compare eighth swing with sixteenth swing', 'Mute the even-numbered hats. Sixteenth swing now has nothing to move on this row. Switch to eighth swing. The offbeat eighths on steps 3, 7, 11 and 15 now move.', 'Choose the swing division based on which notes need to lean. Restore the missing hats before the next pass.'],
+      ['Amount', 'Compare subtle swing with a triplet subdivision', 'Try 54%, 60% and 66.7%. At two thirds the gap lengths are roughly 2:1. On a machine with a different scale, match by ear. A sparse part may need a different setting from a dense roll.', 'If a pickup crowds the following kick, reduce the amount or exclude that lane. Match the volumes before choosing.'],
+      ['Decision', 'Choose which layer should swing', 'Compare straight drums, swung hats over a straight kick and snare, then swing on every lane. Add a bass part and repeat the comparison.', 'Save two versions. Keep the straighter one when precise unison matters, or the swung one when the alternating gaps help the groove breathe.'],
+    ]),
+    unit('beats-pocket', 1, 'Dilla-style pocket', 'Create a lurch by placing different layers against the same pulse.', 'An original timing study at 86 BPM. Use a DAW with per-track delay or note nudging. The offsets are experiments, not a transcription or a fixed recipe. Keep an unedited copy.', [
+      ['Anchor', 'Keep a straight reference while moving other layers', 'Loop a basic beat with snare on 5 and 13. Leave the downbeat kick and a quiet quarter-note shaker exactly on the grid. Play against this anchor throughout.', 'Mute everything but those two sounds. Check the downbeat stays predictable.'],
+      ['Lean', 'Swing only the sixteenth hats', 'Set the hats to 58–62% sixteenth swing. Leave the other lanes straight. Listen to the long and short gaps against the even shaker.', 'Switch the hats back to straight for one bar. Can you tell which layer had the bounce?'],
+      ['Backbeat', 'Compare an early and a late snare', 'Duplicate the loop. Nudge the snare 12 ms early in one copy and 18 ms late in the other. Leave the hats and kick alone. Use the timing demo to hear both against a steady pulse.', 'Pick one direction. Listen for a pull or drag without losing the location of beat one.'],
+      ['Kick answer', 'Move only the answering kick', 'Keep step 1 fixed. Move a second kick at step 11 about 15 ms late. Compare with a 10 ms early version. Soften the answering hit and listen again.', 'If the beat sounds accidental, undo the last change. Preserve the relationship that makes you nod along.'],
+      ['Repeat', 'Make the timing feel intentional over four bars', 'Repeat the same offsets across four bars. In the last bar remove a hat or shorten a kick. Compare against a fully quantized copy at the same level.', 'Name the anchor and the layer pushing against it. Avoid randomizing every hit. On a TR-08, use a recorded pass in a DAW for small independent offsets.'],
+    ]),
+    unit('beats-trap', 2, 'Trap hats and negative space', 'Build a half-time groove with rolls that answer the bass.', 'Set a 4/4 project to 140 BPM. Think of a slower 70 BPM pulse underneath. The step numbers refer to one bar of sixteen sixteenths. Use a DAW for finer divisions.', [
+      ['Frame', 'Establish half-time with one main clap', 'Put the clap on step 9, beat three. Place kicks at 1, 7 and 12. Loop two bars and leave the clap unchanged while you work.', 'Count four fast beats or two slow beats. The clap lands on the second slow beat.'],
+      ['Hats', 'Make an eighth-note line with a deliberate gap', 'Use odd-numbered steps for hats. Alternate strong and soft hits. Remove step 7 just before the clap. Compare with a full, even row.', 'Put the gap back if the clap loses impact when the hat returns.'],
+      ['Roll', 'Replace an eighth with four thirty-seconds', 'In bar two zoom into steps 15 and 16. Remove the original hat there. Set the grid to 1/32 and add four evenly spaced hits across that last eighth. Taper their velocities.', 'The roll must finish before the next downbeat. On the TR-08 try normal and half-step hits on both steps using MENU/SUB STEP.'],
+      ['Triplets', 'Contrast the straight roll with three evenly spaced hits', 'Replace the same final eighth with three notes on a 1/16-triplet grid. Keep the rest straight. Alternate the two-bar versions and reserve the busier ending for a transition.', 'Three hits and four hits occupy the same total space. Check that no duplicate hat remains at the beginning of the roll.'],
+      ['Low end', 'Give a long 808 room to decay', 'Use a tuned bass sound on the first kick. Shorten it before the next low hit. Try letting one kick go by without bass, then let the bass answer in the following gap.', 'Listen with the hats muted. If the low rhythm is unclear, shorten the tails before adding more hits.'],
+    ]),
+    unit('beats-phonk', 2, 'Phonk: two directions', 'Compare a loose Memphis-inspired pocket with a driving drift variation.', 'Use your own sounds. Start with a short kick, a dry snare, a closed hat, a cowbell and a bass voice. These are two production experiments, not rules for the genre.', [
+      ['Pocket', 'Build a sparse hip-hop foundation', 'Try 84 BPM. Place a snare on 5 and 13 and kicks on 1, 8 and 11. Use eighth hats and quiet sixteenth pickups. Swing just the pickups a little.', 'Compare with a straight copy. Leave the downbeat stable and decide how loose the hats should be.'],
+      ['Bell', 'Use the cowbell as a rhythmic answer', 'Put a short bell on two gaps between kick and snare. Shorten the decay until you can hear air after each hit. In a sampler, try tuning one hit to a different pitch from your bass scale.', 'Mute the bell. If the beat loses all shape, strengthen the kick and snare relationship first.'],
+      ['Texture', 'Add grit while keeping the low end defined', 'Send the bell and snare to a parallel distortion channel. Roll off the lows on the return. Bring up the return slowly against the clean drums and match the bypass loudness.', 'Can you hear the rough edge without losing the snare attack or the bass pitch?'],
+      ['Drift', 'Rebuild the same sounds around a straight kick', 'Duplicate the project before changing tempo. Try 150 BPM with kicks on 1, 5, 9 and 13. Add offbeat hats and a short repeating bell response. Start with shuffle off.', 'Compare the constant kick drive with the gaps in the first version. Notice how the same cowbell feels different over each.'],
+      ['Contrast', 'Arrange an eight-bar entrance', 'Begin with two bars of filtered percussion. Bring in full drums, then bass. Drop the kick from the last beat of bar eight before returning to the full pattern.', 'Listen quietly. Keep the version where the return feels biggest without raising the master level.'],
+    ]),
+    unit('beats-arrange', 3, 'From one bar to sixteen', 'Write variations that keep a recognizable groove.', 'Bring a beat from the previous lessons. Save a copy and work with four blocks of four bars. Make a separate decision about density, dynamics, timing and transitions.', [
+      ['Skeleton', 'Protect the two hits that define the groove', 'Mute decorative layers. Pick a kick and a backbeat you want listeners to recognize. Repeat that foundation through all four blocks.', 'Tap the pattern from memory. If that is hard, simplify it before adding detail.'],
+      ['Ghosts', 'Add a quiet snare answer', 'In alternating bars, add a hit two sixteenths before a main snare. Start at roughly a third of its velocity. Try moving it one step closer.', 'It should change the motion without sounding like another main accent.'],
+      ['Voices', 'Trade one part for another', 'In bars five through eight, replace every second offbeat hat with a rim or low percussion hit. Keep the total number of attacks constant.', 'Listen for a reply between the two sounds. Remove any hit competing with the main snare.'],
+      ['Energy', 'Give each four-bar block a distinct job', 'Try a sparse opening, a fuller response, a stripped breakdown and a final return. Add a short roll only at the end of bar eight. Leave a rest before bar thirteen.', 'Listen across the boundaries. Can you hear the form without looking at the screen?'],
+      ['Edit', 'Remove one layer and compare the full sixteen bars', 'Print a version with every detail and another without the least important lane. Match levels. Play each from start to finish without touching the controls.', 'Keep the version that sustains interest and makes the downbeat clear. Write down one timing move you would reuse.'],
+    ]),
+  ],
+};
+
+export const quests = [machine, original[1], beats];
+// Retain the original IDs and exercises for existing links and saved progress.
+export const refreshers = [original[0], original[2]];
+const tracks = [...quests, ...refreshers];
+export const questLessons = tracks.flatMap(track => track.lessons);
 export function trackFor(id: string | null) {
-  return quests.find(track => track.lessons.some(item => item.id === id));
+  return tracks.find(track => track.lessons.some(item => item.id === id));
 }
