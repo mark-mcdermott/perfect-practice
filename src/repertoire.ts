@@ -11,6 +11,8 @@ export type Song = {
   artist: string;
   files: Partial<Record<Format,string>>;
   source?: { platform: 'YouTube' | 'SoundCloud'; url: string; channel: string };
+  lessonIds?: string[];
+  trackId?: string;
   links: [string,string][];
 };
 
@@ -19,6 +21,7 @@ export const songs: Song[] = [
     slug:'funky-jam', title:'Deep House (moog & dx-7)', artist:'Thiago Gomes',
     source:{platform:'YouTube',channel:'Thiago Gomes',url:'https://www.youtube.com/watch?v=a57VrjEOBn4'},
     files:{mp4:'funky-jam.mp4',mp3:'funky-jam.mp3'},
+    lessonIds:['funk-phatty'],
     links:[['Little Phatty lesson','/lesson?plan=funk-phatty']],
   },
   {
@@ -45,11 +48,13 @@ export const songs: Song[] = [
     slug:'smooth-criminal-remix', title:'Smooth Criminal (Haywyre cover)', artist:'Haywyre',
     source:{platform:'YouTube',channel:'Haywyre',url:'https://www.youtube.com/watch?v=vLXS0EGwCZg'},
     files:{mp4:'smooth-criminal-remix.mp4',mp3:'smooth-criminal-remix.mp3'},
+    trackId:'smooth-criminal',
     links:[['Smooth Criminal lessons','/side-quests?track=smooth-criminal']],
   },
   {
     slug:'ugly-sweater', title:'Ugly Sweater', artist:'Samashi',
     files:{mp3:'recording.mp3',score:'/sheet-music/ugly-sweater-samashi-drums',pdf:'drums.pdf'},
+    lessonIds:['kit-map','kit-sweater','sample-sweater'],
     links:[['Practice bar 6','/lesson?plan=kit-map'],['Explore the sample','/lesson?plan=sample-sweater']],
   },
 ];

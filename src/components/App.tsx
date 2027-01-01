@@ -394,7 +394,7 @@ function App() {
         <ProgressPage entries={log.entries} progress={data.progress} today={dayStart} days={statsDays} minutes={totalMinutes}
           openLesson={index => navigate('Lesson', index)} openCurriculum={() => navigate('Curriculum')} />
       ) : view === 'Repertoire' ? (
-        <Repertoire key={repertoirePath} path={repertoirePath} user={data.user.email}/>
+        <Repertoire key={repertoirePath} path={repertoirePath} user={data.user.email} entries={log.entries}/>
       ) : view === 'Curriculum' ? (
         <div className="library-page">
           <h1>Curriculum</h1>

@@ -493,6 +493,10 @@
 .quest-watch:hover .watch-reset,.watch-reset:focus-visible { opacity:1; pointer-events:auto; }
 @media (hover:none) { .quest-watch .watch-reset { opacity:1; pointer-events:auto; } }
 
+.song-group + .song-group { margin-top: 40px; }
+.song-group h2 { margin: 0 0 14px; font: 600 28px/1.2 var(--serif); }
+.song-group p, .song-status { color: var(--muted); font-size: 14px; }
+.song-status select { margin-left: 8px; padding: 6px 10px; background: transparent; color: var(--wine); border: 1px solid var(--line); border-radius: 8px; font: inherit; cursor: pointer; }
 .song-index { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
 .song-index li { border-bottom:1px solid var(--line); }
 .song-index a, .song-byline, .song-format header { display:flex; justify-content:space-between; align-items:baseline; gap:8px 20px; flex-wrap:wrap; }
