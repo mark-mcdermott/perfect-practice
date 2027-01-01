@@ -27,6 +27,38 @@ type Props = {
   openLesson: (index: number) => void; openCurriculum: () => void;
 };
 
+const localDay = (date: string) => new Date(date).setHours(0, 0, 0, 0);
+
+function summarizeDay(rows: Entry[], day: number, completedOn: Map<string, number>) {
+  const ids = new Set(rows.map(row => row.lessonId));
+  const tracks = new Set(rows.map(row => trackFor(row.lessonId)));
+  const titles: string[] = [];
+  const details: string[] = [];
+  for (const track of tracks) {
+    const name = track?.title ?? 'Main curriculum';
+    const course = track?.lessons ?? lessons;
+    const phases = track?.phases ?? phaseNames;
+    const remaining = new Set(course.filter(item => ids.has(item.id)));
+    phases.forEach((phase, i) => {
+      const group = course.filter(item => item.phase === i + 1);
+      if (!group.length || !group.every(item => remaining.has(item) && completedOn.get(item.id) === day)) return;
+      titles.push(`${name} · Phase ${i + 1} — ${phase}`);
+      details.push(`${group.length} lesson${group.length === 1 ? '' : 's'} complete`);
+      group.forEach(item => remaining.delete(item));
+    });
+    if (remaining.size) {
+      titles.push(name);
+      const numbers = [...remaining].map(item => course.indexOf(item) + 1);
+      details.push(`Lesson${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')}`);
+    }
+  }
+  return {
+    title: titles.join(' · ') || 'Practice',
+    copy: details.join(' · ') || `${rows.length} entries`,
+    total: rows.reduce((sum, row) => sum + row.minutes, 0),
+  };
+}
+
 export function ProgressPage({ entries, progress, today, days, minutes, openLesson, openCurriculum }: Props) {
   const [offset, setOffset] = useState(0);
   const week = practiceWeek(entries, today, offset);
@@ -35,6 +67,17 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
   const completed = new Set(progress.filter(p => p.completedAt && !trackFor(p.lessonId)).map(p => p.lessonId));
   const next = lessons.findIndex(item => !completed.has(item.id));
   const range = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const journal = new Map<number, Entry[]>();
+  for (const entry of entries) {
+    const day = localDay(entry.practicedAt);
+    const rows = journal.get(day) ?? [];
+    rows.push(entry);
+    journal.set(day, rows);
+  }
+  const completedOn = new Map<string, number>();
+  for (const item of progress) {
+    if (item.completedAt) completedOn.set(item.lessonId, localDay(item.completedAt));
+  }
   const canGoBack = entries.some(entry => Date.parse(entry.practicedAt) < week[0].date.getTime());
   return <div className="library-page practice-report">
     <h1>Progress</h1>
@@ -76,14 +119,27 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
       <h2>Practice journal</h2>
       <p>Side quests show daily stopwatch time and exercises checked off. Main lessons log their planned time once on completion.</p>
       {entries.length ? <div className="card">
-        {entries.map(entry => {
-          const index = lessons.findIndex(item => item.id === entry.lessonId);
-          const track = trackFor(entry.lessonId);
-          return <button className="report-entry" key={entry.id} disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
-            <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}</time>
-            <strong>{track ? <small>{track.title} · Side Quest</small> : index >= 0 && <small>Main curriculum · Lesson {index + 1}</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
-            <span>{entry.minutes ? duration(entry.minutes) : 'Untimed'}</span><span aria-hidden="true">→</span>
-          </button>;
+        {Array.from(journal, ([day, rows]) => {
+          const items = rows.map(entry => {
+            const index = lessons.findIndex(item => item.id === entry.lessonId);
+            const track = trackFor(entry.lessonId);
+            return <button className="report-entry" key={entry.id} disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
+              <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}</time>
+              <strong>{track ? <small>{track.title} · Side Quest · Lesson {track.lessons.findIndex(item => item.id === entry.lessonId) + 1}</small> : index >= 0 && <small>Main curriculum · Lesson {index + 1}</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
+              <span>{entry.minutes ? duration(entry.minutes) : 'Untimed'}</span><span aria-hidden="true">→</span>
+            </button>;
+          });
+          if (rows.length === 1) return items[0];
+          const { title, copy, total } = summarizeDay(rows, day, completedOn);
+          return <details className="journal-day" key={day}>
+            <summary className="report-entry">
+              <time>{range.format(day)}</time>
+              <strong><span>{title}</span><small>{copy}</small></strong>
+              <span>{total ? duration(total) : 'Untimed'}</span>
+              <span aria-hidden="true">⌄</span>
+            </summary>
+            {items}
+          </details>;
         })}
       </div> : <p>Your first practice session will appear here.</p>}
     </section>

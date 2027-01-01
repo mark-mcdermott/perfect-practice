@@ -320,7 +320,12 @@
 .report-journal { margin-top: 48px; }
 .report-journal p { margin: 8px 0 20px; }
 .report-journal .report-entry { width: 100%; display: grid; align-items: center; text-align: left; grid-template-columns: 115px 1fr auto auto; gap: 18px; padding: 22px; font-size: 14px; }
-.report-entry + .report-entry { border-top: 1px solid var(--line); }
+.journal-day summary { cursor: pointer; color: var(--accent, #781f22); font-weight: 700; }
+.journal-day summary::-webkit-details-marker { display: none; }
+.journal-day summary strong { min-width: 0; }
+.journal-day:not([open]) summary strong > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.journal-day[open] summary > span:last-child { transform: rotate(180deg); }
+.report-journal .card > * + *, .journal-day > .report-entry + .report-entry { border-top: 1px solid var(--line); }
 .report-entry strong { color: var(--ink); font: 600 18px/1.3 var(--serif); }
 .report-entry small { display: block; }
 @media (max-width: 990px) {
