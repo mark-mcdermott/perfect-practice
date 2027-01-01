@@ -32,7 +32,20 @@ function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
 
 function Staff({ type }: { type: 'treble' | 'bass' | 'triad' }) {
   if (type === 'triad') return <div className="staff triad"><div className="staff-lines"/><span className="whole-note n1"/><span className="whole-note n2"/><span className="whole-note n3"/><em>C – E – G</em></div>;
-  return <div className={`staff ${type}`}><div className="staff-lines"/><b>{type === 'treble' ? '𝄞' : '𝄢'}</b><span className="note n1"/><span className="note n2"/><span className="note n3"/><span className="note n4"/><span className="note n5"/><em>{type === 'treble' ? 'F　A　C　E' : 'G　B　D　F　A'}</em></div>;
+  const treble = type === 'treble';
+  const names = treble ? ['F', 'A', 'C', 'E'] : ['G', 'B', 'D', 'F', 'A'];
+  return <div className={`staff ${type}`}>
+    <div className="staff-lines"/>
+    <b>{treble ? '𝄞' : '𝄢'}</b>
+    <div className="staff-notes">
+      {names.map((name, index) => (
+        <span key={name}>
+          <span className="note" style={{ top: (treble ? 66.5 : 72) - index * 11 }}/>
+          <em>{name}</em>
+        </span>
+      ))}
+    </div>
+  </div>;
 }
 
 const durations = [3, 2, 3, 4, 3];
