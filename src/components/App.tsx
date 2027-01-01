@@ -1,5 +1,4 @@
-import { HaywyrePlayer } from './HaywyrePlayer';
-import { FunkyJam } from './FunkyJam';
+import { Repertoire } from './Repertoire';
 import { Stopwatch } from './Stopwatch';
 import { practiceLog, duration, type ClockAction } from './practiceTime';
 import { SideQuests, StepReference } from './SideQuests';
@@ -150,6 +149,7 @@ function App() {
   const [restart, setRestart] = useState(0);
   const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Dashboard'); const [notice, setNotice] = useState('');
   const [expanded, setExpanded] = useState(false); const [settingsOpen, setSettingsOpen] = useState(false);
+  const [repertoirePath,setRepertoirePath] = useState('');
   const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
   const [dayStart, setDayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
   useEffect(() => {
@@ -228,7 +228,9 @@ function App() {
         setRunning(false);
         setTimer(schedule[index]?.start ?? 900);
       }
-      setView(Object.keys(pages).find(name => pages[name] === path) ?? 'Dashboard');
+      const songPath = path.startsWith('/repertoire/') ? path.slice('/repertoire/'.length) : '';
+      setRepertoirePath(songPath);
+      setView(songPath ? 'Repertoire' : Object.keys(pages).find(name => pages[name] === path) ?? 'Dashboard');
       setSettingsOpen(false);
     }
     syncRoute();
@@ -254,6 +256,7 @@ function App() {
     const path = label === 'Lesson' ? lessonUrl(index) : pages[label];
     if (label === 'Lesson') setSelectedLesson(!quest && index === todayIndex ? null : lessons[index].id);
     if (window.location.pathname + window.location.search !== path) window.history.pushState(null, '', path);
+    setRepertoirePath('');
     setView(label);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -391,33 +394,7 @@ function App() {
         <ProgressPage entries={log.entries} progress={data.progress} today={dayStart} days={statsDays} minutes={totalMinutes}
           openLesson={index => navigate('Lesson', index)} openCurriculum={() => navigate('Curriculum')} />
       ) : view === 'Repertoire' ? (
-        <section className="library-page">
-          <h1>{view}</h1>
-          <article className="card" id="smooth-criminal-remix" style={{padding:24,marginBottom:20}}>
-            <small>Haywyre · 4:09 · 720p</small>
-            <h2>Smooth Criminal (Remix)</h2>
-            <HaywyrePlayer/>
-            <p>Download originals · <a href="/api/library/smooth-criminal-remix.mp4?download">MP4</a> · <a href="/api/library/smooth-criminal-remix.mp3?download">MP3</a></p>
-            <a className="quest-back" href="/side-quests?track=smooth-criminal">Practice with the Smooth Criminal lessons →</a>
-          </article>
-          <article className="card" id="firewood" style={{padding:24,marginBottom:20}}>
-            <small>Siskyou · 5:47</small>
-            <h2>Firewood (feat. Leo Goh)</h2>
-            <audio controls preload="none" aria-label="Siskyou — Firewood featuring Leo Goh" src="/api/library/firewood.mp3" style={{width:'100%'}}/>
-            <p><a href="/api/library/firewood.mp3?download">Download original MP3</a></p>
-          </article>
-          <section className="card" id="funky-jam" style={{padding:24,marginBottom:20}}>
-            <FunkyJam/>
-            <p><a className="quest-back" href="/lesson?plan=funk-phatty">Practice with the Little Phatty lesson →</a></p>
-          </section>
-          <article className="card" style={{padding:24}}>
-            <small>Samashi · Drum kit · 70 BPM</small><h2>Ugly Sweater</h2>
-            <audio controls preload="none" aria-label="Ugly Sweater" src="/api/library/recording.mp3" style={{width:'100%',marginBlock:16}}/>
-            <p><a className="quest-back" href="/sheet-music/ugly-sweater-samashi-drums">Read the drum score →</a></p>
-            <p><a href="/lesson?plan=kit-map">Practice bar 6</a> · <a href="/lesson?plan=sample-sweater">Explore the sample</a></p>
-            <p>Download originals · <a href="/api/library/recording.mp3?download">MP3</a> · <a href="/api/library/drums.pdf?download">PDF</a></p>
-          </article>
-        </section>
+        <Repertoire key={repertoirePath} path={repertoirePath} user={data.user.email}/>
       ) : view === 'Curriculum' ? (
         <div className="library-page">
           <h1>Curriculum</h1>

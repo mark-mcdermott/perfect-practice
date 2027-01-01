@@ -1,0 +1,6 @@
+---
+import PracticePage from '../index.astro';
+import { findSong } from '../../repertoire';
+if (!findSong(Astro.params.path ?? '')) return new Response('Recording not found', {status:404});
+---
+<PracticePage/>

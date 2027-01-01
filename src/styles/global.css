@@ -468,3 +468,28 @@
 .quest-watch .watch-reset { position:absolute; bottom:-15px; right:-10px; width:40px; height:40px; border-radius:50%; font-size:24px; background:#f6ebdd; color:inherit; cursor:pointer; opacity:0; pointer-events:none; }
 .quest-watch:hover .watch-reset,.watch-reset:focus-visible { opacity:1; pointer-events:auto; }
 @media (hover:none) { .quest-watch .watch-reset { opacity:1; pointer-events:auto; } }
+
+.song-index { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.song-index li { border-bottom:1px solid var(--line); }
+.song-index a, .song-byline, .song-format header { display:flex; justify-content:space-between; align-items:baseline; gap:8px 20px; flex-wrap:wrap; }
+.song-index a { padding:22px 0; color:inherit; text-decoration:none; }
+.song-index strong, .song-format button, .song-format h2 { font:600 clamp(21px,2vw,26px)/1.25 var(--serif); letter-spacing:-.03em; margin:0; }
+.song-index span, .song-byline em { color:var(--muted); }
+.song-index a:hover strong, .song-index a:focus-visible strong { color:var(--wine); text-decoration:underline; text-underline-offset:4px; }
+.song-byline { margin-bottom:32px; }
+.song-byline em { font:italic 22px var(--serif); }
+.song-page a { color:var(--wine); font-size:14px; font-weight:600; text-decoration:none; }
+.song-page a:hover { text-decoration:underline; }
+.song-format { padding:18px clamp(14px,2vw,24px); margin-bottom:16px; }
+.song-format button { display:flex; align-items:center; gap:12px; text-align:left; padding:0; }
+.song-format button span { color:var(--wine); width:1em; }
+.song-format header div, .song-links { display:flex; flex-wrap:wrap; gap:12px 20px; }
+.song-format :is(video,audio,iframe) { display:block; margin-top:18px; width:100%; border:none; border-radius:10px; }
+.song-format video { aspect-ratio:16/9; background:var(--ink); }
+.song-format iframe { height:clamp(420px,72vh,850px); }
+.song-format #score iframe { height:630px; }
+.song-links { margin-top:30px; }
+@media(max-width:560px) {
+  .song-index a { flex-direction:column; gap:4px; padding:16px 0; }
+  .song-format header { flex-direction:column; gap:12px; }
+}

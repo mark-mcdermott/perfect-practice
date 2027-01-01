@@ -12,10 +12,10 @@ if (!await signedInUser(Astro.request)) return Astro.redirect('/?open=drum-score
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Ugly Sweater · Samashi · Drum score | Perfect Practice</title>
   </head>
-  <body>
+  <body class:list={{embedded:Astro.url.searchParams.has('embed')}}>
     <nav><a href="/side-quests?track=drums">← Drums</a><button type="button">Print score</button></nav>
     <nav class="listen"><audio controls preload="none" aria-label="Ugly Sweater" src="/api/library/recording.mp3"></audio>
-      <a href="/repertoire">Recording &amp; originals →</a></nav>
+      <a href="/repertoire/ugly-sweater">Recording &amp; originals →</a></nav>
     <DrumScore/>
     <script>
       document.querySelector('nav button')?.addEventListener('click', () => window.print());

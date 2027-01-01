@@ -27,3 +27,5 @@ button:hover { background:#f0e3d0 }
 
 .listen { padding-top:0; flex-wrap:wrap }
 .listen audio { width:min(640px,100%) }
+.embedded nav, .embedded .score header, .embedded .score footer { display:none }
+.embedded .score { width:100%; margin:0; padding:0; border:0 }
