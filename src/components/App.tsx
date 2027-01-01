@@ -6,7 +6,7 @@ type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: numbe
 type Progress = { lessonId: string; checked: number[]; completedAt: string | null };
 type Data = { user: { name: string; email: string }; entries: Entry[]; progress: Progress[]; lessons: Lesson[] };
 
-function Brand() {
+function Brand({ name = 'Jazz' }: { name?: string }) {
   return <div className="brand">
     <svg className="piano-mark" viewBox="0 0 36 40" aria-hidden="true">
       <rect x="1" y="1" width="34" height="38" rx="2" fill="#fdf8ee" stroke="currentColor" strokeWidth="2"/>
@@ -15,7 +15,7 @@ function Brand() {
         <rect key={x} x={x - 2} y="1" width="4" height="21" rx=".5" fill="currentColor"/>
       ))}
     </svg>
-    <strong>Jazz<br/>Practice</strong><small>Play · Learn · Improvise</small>
+    <strong>{name}<br/>Practice</strong><small>Play · Learn · Improvise</small>
   </div>;
 }
 
@@ -220,11 +220,11 @@ function App() {
       </button>
     )}
     <aside id="practice-nav" className="sidebar">
-      <a className="brand-link" href="/" aria-label="Jazz Practice Dashboard" onClick={event => {
+      <a className="brand-link" href="/" aria-label="Piano Practice Dashboard" onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         navigate('Dashboard');
-      }}><Brand/></a>
+      }}><Brand name="Piano"/></a>
       <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
       {view === 'Repertoire' || view === 'Progress' ? (
@@ -267,7 +267,7 @@ function App() {
           })}
         </div>
       ) : <>
-      {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
+      {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
         {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}>{!activeLesson && lessonPicker}<h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
         {activeLesson ? (
