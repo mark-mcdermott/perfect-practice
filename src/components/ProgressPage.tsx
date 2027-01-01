@@ -74,13 +74,18 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
     rows.push(entry);
     journal.set(day, rows);
   }
+  const practiced = new Set(entries.map(entry => entry.lessonId));
   const completedOn = new Map<string, number>();
   for (const item of progress) {
+    if (item.checked.length) practiced.add(item.lessonId);
     if (item.completedAt) completedOn.set(item.lessonId, localDay(item.completedAt));
   }
-  const completedQuests = quests.filter(quest =>
-    quest.lessons.length > 0 && quest.lessons.every(lesson => completedOn.has(lesson.id))
-  ).length;
+  const questStatus = quests.flatMap(quest => {
+    const done = quest.lessons.filter(lesson => completedOn.has(lesson.id)).length;
+    if (!done && !quest.lessons.some(lesson => practiced.has(lesson.id))) return [];
+    return [{ quest, done, complete: done === quest.lessons.length }];
+  });
+  const completedQuests = questStatus.filter(status => status.complete).length;
   const canGoBack = entries.some(entry => Date.parse(entry.practicedAt) < week[0].date.getTime());
   return <div className="library-page practice-report">
     <h1>Progress</h1>
@@ -119,6 +124,17 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
         </>}
       </section>
     </div>
+    {questStatus.length > 0 && <section className="report-quests">
+      <h2>Side Quests</h2>
+      {questStatus.map(({ quest, done, complete }) =>
+        <a key={quest.id} href={`/side-quests?track=${quest.id}`}>
+          <strong>{quest.title}</strong>
+          <progress aria-label={quest.title} value={done} max={quest.lessons.length} />
+          <small>{done} of {quest.lessons.length} lessons · {complete ? '✓ Complete' : 'In progress'}</small>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </section>}
     <section className="report-journal">
       <h2>Practice journal</h2>
       <p>Side quests show daily stopwatch time and exercises checked off. Main lessons log their planned time once on completion.</p>

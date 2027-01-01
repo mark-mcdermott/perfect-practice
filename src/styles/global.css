@@ -321,7 +321,19 @@
 .report-track i { flex: 1; background: #e7d9c3; height: 11px; border-radius: 3px; }
 .report-track .done { background: var(--gold); }
 .report-course .next-practice { display: block; margin: 6px 0; text-align: left; font: 600 21px/1.25 var(--serif); }
-.report-journal { margin-top: 48px; }
+.report-quests, .report-journal { margin-top: 40px; }
+.report-quests h2 { margin-bottom: 12px; }
+.report-quests a { display: grid; grid-template-columns: 1fr 25% 200px auto; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--wine); text-decoration: none; }
+.report-quests strong { font: 600 18px/1.3 var(--serif); }
+.report-quests a:hover strong { text-decoration: underline; }
+.report-quests progress { width: 100%; height: 10px; accent-color: var(--wine); }
+.report-quests small { text-align: right; }
+@media (max-width: 990px) {
+  .report-quests a { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .report-quests small { grid-row: 2; text-align: left; }
+  .report-quests progress { grid-row: 3; }
+  .report-quests span { grid-column: 2; grid-row: 1 / 4; }
+}
 .report-journal p { margin: 8px 0 20px; }
 .report-journal .report-entry { width: 100%; display: grid; align-items: center; text-align: left; grid-template-columns: 115px 1fr auto auto; gap: 18px; padding: 22px; font-size: 14px; }
 .journal-day summary { cursor: pointer; color: var(--accent, #781f22); font-weight: 700; }
