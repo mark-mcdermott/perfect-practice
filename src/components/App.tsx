@@ -4,11 +4,10 @@ import { plans } from './sections';
 import { useEffect, useMemo, useState, type MouseEvent, type FormEvent } from 'react';
 import { lessons, phaseNames, type Lesson } from '../server/lessons';
 
-type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: number; note: string; practicedAt: string };
-type Progress = { lessonId: string; checked: number[]; completedAt: string | null };
+import { practiceWeek, ProgressPage, type Entry, type Progress } from './ProgressPage';
 type Data = { user: { name: string; email: string }; entries: Entry[]; progress: Progress[]; lessons: Lesson[] };
 
-function Brand({ name = 'Jazz' }: { name?: string }) {
+function Brand() {
   return <div className="brand">
     <svg className="piano-mark" viewBox="0 0 36 40" aria-hidden="true">
       <rect x="1" y="1" width="34" height="38" rx="2" fill="#fdf8ee" stroke="currentColor" strokeWidth="2"/>
@@ -17,7 +16,7 @@ function Brand({ name = 'Jazz' }: { name?: string }) {
         <rect key={x} x={x - 2} y="1" width="4" height="21" rx=".5" fill="currentColor"/>
       ))}
     </svg>
-    <strong>{name}<br/>Practice</strong><small>Play · Learn · Improvise</small>
+    <strong>Music<br/>Practice</strong><small>Play · Learn · Improvise</small>
   </div>;
 }
 
@@ -169,10 +168,8 @@ function App() {
   const completedLessons = data?.progress.filter((item) => item.completedAt).length ?? 0;
   const totalMinutes = data?.entries.reduce((sum, item) => sum + item.minutes, 0) ?? 0;
   const statsDays = useMemo(() => new Set(data?.entries.map((item) => new Date(item.practicedAt).toDateString())).size, [data]);
-  const weeklyMinutes = useMemo(() => {
-    const now = new Date(); const monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-    return Array.from({ length: 7 }, (_, day) => (data?.entries ?? []).filter((entry) => { const date = new Date(entry.practicedAt); return date >= new Date(monday.getTime() + day * 86_400_000) && date < new Date(monday.getTime() + (day + 1) * 86_400_000); }).reduce((sum, entry) => sum + entry.minutes, 0));
-  }, [data]);
+  const week = useMemo(() => practiceWeek(data?.entries ?? [], dayStart), [data, dayStart]);
+  const weeklyMinutes = week.map(day => day.minutes);
   async function loadData(background = false) {
     if (!background) setLoading(true); setError('');
     try { const response = await fetch('/api/practice'); const json = await response.json(); if (response.status === 401) { setData(null); setError(''); } else if (!response.ok) throw new Error(json.error || 'Could not load your practice data.'); else { setData(json); setError(''); } }
@@ -268,8 +265,7 @@ function App() {
   if (loading) return <div className="loading-screen"><Brand/><span className="loading-dot"/>Getting your practice room ready…</div>;
   if (!data) return <><AuthScreen onSignedIn={() => void loadData()}/>{error && <aside className="setup-toast" role="status">{error}</aside>}</>;
   const firstName = data.user.name.split(' ')[0] || 'Musician';
-  const displayEntries = data.entries.slice(0, 3);
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const displayEntries = week.flatMap(day => day.sessions).sort((a,b) => Date.parse(b.practicedAt) - Date.parse(a.practicedAt)).slice(0, 4);
   const phaseCompleted = (phase: number) => data.progress.filter((p) => p.completedAt && lessons.find((l) => l.id === p.lessonId)?.phase === phase).length;
   const lessonPicker = (
     <div className="lesson-select-row">{!isLesson && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={lesson.id} onChange={(event) => isLesson ? navigate('Lesson', event.target.selectedIndex) : setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div>
@@ -325,14 +321,17 @@ function App() {
       </button>
     )}
     <aside id="practice-nav" className="sidebar">
-      <a className="brand-link" href="/" aria-label="Piano Practice Dashboard" onClick={event => {
+      <a className="brand-link" href="/" aria-label="Music Practice Dashboard" onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         navigate('Dashboard');
-      }}><Brand name="Piano"/></a>
+      }}><Brand/></a>
       <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Lesson'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
-      {view === 'Repertoire' || view === 'Progress' ? (
+      {view === 'Progress' ? (
+        <ProgressPage entries={data.entries} progress={data.progress} today={dayStart} days={statsDays} minutes={totalMinutes}
+          openLesson={index => navigate('Lesson', index)} openCurriculum={() => navigate('Curriculum')} />
+      ) : view === 'Repertoire' ? (
         <section className="library-page">
           <h1>{view}</h1>
           <p>Nothing yet, but coming soon.</p>
@@ -371,7 +370,7 @@ function App() {
           })}
         </div>
       ) : <>
-      {!isLesson && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
+      {!isLesson && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week</button></header>}
       <div className={isLesson ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
         {isLesson && <header className={activeLesson ? 'today-header active' : 'today-header'}>
           {!activeLesson && <nav className="lesson-pagination" aria-label="Lesson navigation">
@@ -435,10 +434,10 @@ function App() {
           )}
       </section>
       {!isLesson && <>
-      <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
+      <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring" style={{ background: `conic-gradient(var(--gold) ${100 * completedLessons / lessons.length}%, #f5e9d5 0)` }}><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Time Logged</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
         {timerPanel}
       </aside>
-      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map((entry, index) => <div className="journal-row" key={entry.id}><time>{index === 0 ? today : new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span><em>{index === 0 ? 'Felt good!' : index === 1 ? 'Smooth scales.' : 'Keep going…'}</em></div>) : <div className="empty-journal"><span>♫</span><p>Your first practice is waiting.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => navigate('Curriculum')}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
+      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map(entry => <div className="journal-row" key={entry.id}><time>{new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span>{entry.note && <em>{entry.note}</em>}</div>) : <div className="empty-journal"><span>♫</span><p>No lessons logged this week.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => navigate('Curriculum')}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
       <section className="quote-banner"><b>“</b><em>Consistency over intensity. Your 15 minutes count.</em><span>— Jazz Practice</span><div className="quote-staff" aria-hidden="true"/></section>
       </>}
       </div>
