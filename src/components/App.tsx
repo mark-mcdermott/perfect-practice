@@ -1,6 +1,6 @@
 import { plans } from './sections';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { currentLesson, lessons, phaseNames, type Lesson } from '../server/lessons';
+import { lessons, phaseNames, type Lesson } from '../server/lessons';
 
 type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: number; note: string; practicedAt: string };
 type Progress = { lessonId: string; checked: number[]; completedAt: string | null };
@@ -96,7 +96,7 @@ function PracticeSchedule({ lessonId }: { lessonId: string }) {
 }
 
 const pages: Record<string, string> = {
-  Dashboard: '/', Today: '/today', Curriculum: '/curriculum', Repertoire: '/repertoire', Progress: '/progress',
+  Dashboard: '/', Lesson: '/lesson', Curriculum: '/curriculum', Repertoire: '/repertoire', Progress: '/progress',
 };
 
 function AutumnLeavesLink() {
@@ -114,8 +114,26 @@ function App() {
   const [restart, setRestart] = useState(0);
   const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Dashboard'); const [notice, setNotice] = useState('');
   const [expanded, setExpanded] = useState(false); const [settingsOpen, setSettingsOpen] = useState(false);
-  const [selectedLesson, setSelectedLesson] = useState(currentLesson.id);
-  const lesson = lessons.find((item) => item.id === selectedLesson) ?? currentLesson;
+  const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
+  const [dayStart, setDayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
+  useEffect(() => {
+    if (running || timer !== 900) return;
+    const tomorrow = new Date(dayStart);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tick = window.setTimeout(() => setDayStart(new Date().setHours(0, 0, 0, 0)), Math.max(0, tomorrow.getTime() - Date.now()));
+    return () => window.clearTimeout(tick);
+  }, [dayStart, running, timer]);
+  const pending = lessons.findIndex(item => !data?.progress.some(record =>
+    record.lessonId === item.id && record.completedAt && Date.parse(record.completedAt) < dayStart));
+  const todayIndex = pending < 0 ? lessons.length - 1 : pending;
+  const lesson = lessons.find(item => item.id === selectedLesson) ?? lessons[todayIndex];
+  const lessonIndex = lessons.indexOf(lesson);
+  const offset = lessonIndex - todayIndex;
+  const date = new Date(dayStart);
+  date.setDate(date.getDate() + offset);
+  const dayTitle = offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow'
+    : date.toLocaleDateString('en-US', { weekday: 'long' }) + '’s Lesson';
+  const lessonUrl = (index: number) => index === todayIndex ? '/lesson' : '/lesson?plan=' + lessons[index].id;
   const progress = data?.progress.find((item) => item.lessonId === lesson.id);
   const checked = progress?.checked ?? [];
   const completedLessons = data?.progress.filter((item) => item.completedAt).length ?? 0;
@@ -134,6 +152,7 @@ function App() {
   useEffect(() => {
     function syncRoute() {
       const path = window.location.pathname.replace(/\/$/, '') || '/';
+      if (path === pages.Lesson) setSelectedLesson(new URLSearchParams(window.location.search).get('plan'));
       setView(Object.keys(pages).find(name => pages[name] === path) ?? 'Dashboard');
       setSettingsOpen(false);
     }
@@ -142,7 +161,7 @@ function App() {
     return () => window.removeEventListener('popstate', syncRoute);
   }, []);
   useEffect(() => { void loadData(); }, []);
-  useEffect(() => { setTimer(lesson.duration * 60); setRunning(false); }, [lesson.id]);
+  useEffect(() => { setTimer(lesson.duration * 60); setRunning(false); setNotice(''); }, [lesson.id]);
   useEffect(() => { if (!running) return; const tick = window.setInterval(() => setTimer((value) => { if (value <= 1) { setRunning(false); setNotice('Beautiful work. Your 15 minutes are up.'); return 0; } return value - 1; }), 1000); return () => window.clearInterval(tick); }, [running, restart]);
   async function toggleStep(index: number) {
     if (!data) return; const next = checked.includes(index) ? checked.filter((item) => item !== index) : [...checked, index].sort((a, b) => a - b);
@@ -152,15 +171,16 @@ function App() {
     else if (next.length === lesson.steps.length) { setNotice('Lesson complete. Nice, steady work.'); void loadData(true); }
   }
   async function signOut() { await fetch('/api/auth/sign-out', { method: 'POST' }); setData(null); }
-  function navigate(label: string) {
+  function navigate(label: string, index = lessonIndex) {
     if (label === 'Settings') { setSettingsOpen(true); return; }
-    const path = pages[label] ?? '/';
-    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    const path = label === 'Lesson' ? lessonUrl(index) : pages[label];
+    if (label === 'Lesson') setSelectedLesson(index === todayIndex ? null : lessons[index].id);
+    if (window.location.pathname + window.location.search !== path) window.history.pushState(null, '', path);
     setView(label);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  const isToday = view === 'Today';
-  const activeLesson = isToday && running;
+  const isLesson = view === 'Lesson';
+  const activeLesson = isLesson && running;
   const [navOpen, setNavOpen] = useState(false);
   const collapsed = activeLesson && !navOpen;
   useEffect(() => {
@@ -192,11 +212,18 @@ function App() {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const phaseCompleted = (phase: number) => data.progress.filter((p) => p.completedAt && lessons.find((l) => l.id === p.lessonId)?.phase === phase).length;
   const lessonPicker = (
-    <div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div>
+    <div className="lesson-select-row">{!isLesson && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={lesson.id} onChange={(event) => isLesson ? navigate('Lesson', event.target.selectedIndex) : setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div>
   );
+  function pageLink(index: number, text: string) {
+    return <a rel={index < lessonIndex ? "prev" : "next"} href={lessonUrl(index)} onClick={event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigate('Lesson', index);
+    }}>{text}</a>;
+  }
   const timerPanel = (
       <div className="timer-panel" onPointerLeave={() => setTimerHovered(false)}>
-        <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
+        <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isLesson ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
           {running && <button className="timer-pause" aria-label="Pause practice" title="Pause practice" onClick={() => setRunning(false)} />}
         </div>
         {!running && (
@@ -204,13 +231,13 @@ function App() {
             if (timer === 0) setTimer(lesson.duration * 60);
             setRunning(true);
           }}>
-            {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : isToday
+            {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : isLesson
               ? <><span className="play-icon" aria-hidden="true">▶</span>Start Practice</>
               : '▶ Start Practice'}
           </button>
         )}
-        {!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
-      {isToday && (running || timer < lesson.duration * 60) && (
+        {!isLesson && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
+      {isLesson && (running || timer < lesson.duration * 60) && (
         <div className="timer-actions" data-revealed={timerHovered}>
           {timer > 0 && (
             <button aria-label="Restart section timer" title="Restart section timer" onClick={() => resetTimer(false)}>
@@ -222,7 +249,7 @@ function App() {
           </button>
         </div>
       )}
-      {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
+      {isLesson && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
     </div>
   );
   return <div className={collapsed ? 'app-shell nav-collapsed' : 'app-shell'}>
@@ -242,7 +269,7 @@ function App() {
         event.preventDefault();
         navigate('Dashboard');
       }}><Brand name="Piano"/></a>
-      <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
+      <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Lesson'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
       {view === 'Repertoire' || view === 'Progress' ? (
         <section className="library-page">
@@ -267,8 +294,7 @@ function App() {
                     const record = data.progress.find(entry => entry.lessonId === item.id);
                     return (
                       <button className="course-lesson" key={item.id} onClick={() => {
-                        setSelectedLesson(item.id);
-                        navigate('Today');
+                        navigate('Lesson', lessons.indexOf(item));
                       }}>
                         <span className="course-number">{String(lessons.indexOf(item) + 1).padStart(2, '0')}</span>
                         <span><strong>{item.title}</strong><small>{item.subtitle}</small></span>
@@ -284,9 +310,16 @@ function App() {
           })}
         </div>
       ) : <>
-      {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
-      <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
-        {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}>{!activeLesson && lessonPicker}<h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
+      {!isLesson && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
+      <div className={isLesson ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
+        {isLesson && <header className={activeLesson ? 'today-header active' : 'today-header'}>
+          {!activeLesson && <nav className="lesson-pagination" aria-label="Lesson navigation">
+            {offset !== 0 && lessonIndex > 0 && pageLink(lessonIndex - 1, offset === 1 ? '← Today' : '← Previous Lesson')}
+            {lessonIndex < lessons.length - 1 && pageLink(lessonIndex + 1, offset === 0 ? 'Tomorrow →' : offset === -1 ? 'Today →' : 'Next Lesson →')}
+          </nav>}
+          {!activeLesson && lessonPicker}
+          <h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : dayTitle}</h1>
+        </header>}
         {activeLesson ? (
           <div className="lesson-heading section-guide">
             {instruction}
@@ -294,7 +327,7 @@ function App() {
               <div className="listening-resource">Autumn Leaves <AutumnLeavesLink /></div>
             )}
           </div>
-        ) : <div className="lesson-heading">{!isToday && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
+        ) : <div className="lesson-heading">{!isLesson && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
         <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (
           <div className="notation">
             {(!activeLesson || showClefs) && <>
@@ -304,9 +337,9 @@ function App() {
             {(!activeLesson || showTriad) && <div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div>}
           </div>
         )}
-          {isToday && timerPanel}
+          {isLesson && timerPanel}
         </div>
-        {!activeLesson && (isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule lessonId={lesson.id} />}</div>}
+        {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{isLesson && offset !== 0 ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} />}</div>}
         <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>
           {!activeLesson && lesson.id === 'keyboard-geography' && index === 6 && <AutumnLeavesLink />}
           {checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
@@ -319,7 +352,7 @@ function App() {
             </div>
           )}
       </section>
-      {!isToday && <>
+      {!isLesson && <>
       <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
         {timerPanel}
       </aside>
