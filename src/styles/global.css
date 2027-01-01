@@ -100,3 +100,15 @@
     pointer-events: auto;
   }
 }
+@media (min-width: 761px) {
+  .sidebar .brand {
+    display: grid;
+    grid-template-columns: 36px max-content;
+    column-gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .sidebar .piano-mark { margin: 0; }
+  .sidebar .brand small { grid-column: 1 / -1; text-align: center; }
+}
