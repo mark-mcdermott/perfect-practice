@@ -18,8 +18,13 @@ export const POST: APIRoute = async ({request,url}) => {
   if (!ext || typeof entry !== 'string' || !/^[a-zA-Z0-9_:-]{1,160}$/.test(entry))
     return new Response(null,{status:400});
   const name = Buffer.from(entry).toString('base64url')+'/'+crypto.randomUUID()+'.'+ext;
+  // Blob checks the extension's canonical MIME type as well as the browser type.
+  const aliases: Record<string,string[]> = {
+    webm:['video/webm'], m4a:['audio/mp4','audio/x-m4a','audio/m4a'],
+    wav:['audio/wav','audio/x-wav'], ogg:['application/ogg'],
+  };
   const scope = {pathname:prefix(user.id)+name,validUntil:Date.now()+300000,
-    allowedContentTypes:[type],maximumSizeInBytes:100*1024*1024};
+    allowedContentTypes:[...new Set([type,...(aliases[ext] ?? [])])],maximumSizeInBytes:100*1024*1024};
   const token = await issueSignedToken({...scope,operations:['put']});
   const {presignedUrl} = await presignUrl(token,{...scope,operation:'put',access:'private',allowOverwrite:false,addRandomSuffix:false});
   return Response.json({name,presignedUrl},{headers:privateHeaders});
@@ -53,6 +58,7 @@ export const GET: APIRoute = async ({request,url}) => {
     const value = file.headers.get(key);
     if (value) headers.set(key,value);
   }
+  if (name.endsWith('.webm')) headers.set('content-type','audio/webm');
   return new Response(file.stream,{headers,status:headers.has('content-range') ? 206 : 200});
 };
 

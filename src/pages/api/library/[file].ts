@@ -84,6 +84,6 @@ export const GET: APIRoute = async ({ request, params, url }) => {
   if (url.searchParams.has('download')) headers.set('Content-Disposition','attachment; filename="'+filename+'"');
   const partial = result.headers.get('content-range');
   if (partial) headers.set('Content-Range',partial);
-  if (result.blob.size != null) headers.set('Content-Length',String(result.blob.size));
+  if (result.blob.size != null && result.blob.size > 0) headers.set('Content-Length',String(result.blob.size));
   return new Response(result.stream,{status:partial ? 206 : 200,headers});
 };
