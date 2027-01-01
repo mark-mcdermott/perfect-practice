@@ -145,7 +145,7 @@
 .dashboard:not(.today) .overview-card { margin-block: 28px 0; padding-block: 20px; }
 .dashboard:not(.today) .checklist { margin-top: var(--section-space); padding-block: 22px 16px; }
 .dashboard:not(.today) .checklist-head { padding-bottom: 16px; }
-.dashboard:not(.today) .checklist li { min-height: 50px; padding-block: 8px; }
+.dashboard:not(.today) .checklist li { min-height: 40px; padding-block: 4px; }
 .progress-card, .lower-grid > .card { padding-block: 24px; }
 .progress-summary { padding-block: 26px; }
 .stats { gap: 20px; }
@@ -158,4 +158,8 @@
   .hero-copy { padding-top: 60px; }
   .dashboard:not(.today) .lesson-work { row-gap: 28px; }
   .dashboard:not(.today) .notation { padding-block: 12px; }
+}
+.dashboard:not(.today) .checklist .step-text { font-size: 14px; padding-block: 2px; }
+@media (max-width: 760px) {
+  .dashboard:not(.today) .checklist .step-text { font-size: 13px; }
 }
