@@ -177,7 +177,18 @@ function App() {
             {(!activeLesson || showTriad) && <div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div>}
           </div>
         )}
-          <div className="timer-panel"><div className="timer-ring" style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button>{!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
+          <div className="timer-panel"><div className="timer-ring" style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
+              {running && <button className="timer-pause" aria-label="Pause practice" title="Pause practice" onClick={() => setRunning(false)} />}
+            </div>
+            {!running && (
+              <button className="button primary timer-start" onClick={() => {
+                if (timer === 0) setTimer(lesson.duration * 60);
+                setRunning(true);
+              }}>
+                {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'}
+              </button>
+            )}
+            {!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
           {isToday && (running || timer < lesson.duration * 60) && (
             <div className="timer-actions">
               {timer > 0 && (
