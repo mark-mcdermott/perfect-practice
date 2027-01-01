@@ -219,7 +219,13 @@ function App() {
         </svg>
       </button>
     )}
-    <aside id="practice-nav" className="sidebar"><Brand/><nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
+    <aside id="practice-nav" className="sidebar">
+      <a className="brand-link" href="/" aria-label="Jazz Practice Dashboard" onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigate('Dashboard');
+      }}><Brand/></a>
+      <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
       {view === 'Repertoire' || view === 'Progress' ? (
         <section className="library-page">
