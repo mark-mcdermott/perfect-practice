@@ -225,3 +225,20 @@
 .lesson-pagination a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .lesson-pagination:empty { display: none; }
 @media (max-width: 390px) { .lesson-pagination a { font-size: 12px; } }
+
+.lesson-picker { field-sizing: content; }
+.time-split li, .today .time-split li { padding: 0; }
+.time-split a { display: block; padding: 5px 9px; color: inherit; text-decoration: none; border-radius: inherit; }
+.today .time-split a { padding: 6px 12px; }
+.time-split a:hover, .time-split a:focus-visible { background: #ead9bf; }
+.back-overview { background: none; border: none; color: var(--wine); padding: 12px 3px; font-weight: 600; }
+.back-overview:hover { text-decoration: underline; }
+.today-header.active h1 { margin-block: 15px 20px; }
+.section-nav { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 3px clamp(32px, 6vh, 64px); border-bottom: 1px solid var(--line); }
+.section-nav a { padding: 10px 0; color: var(--muted); font-size: 14px; text-decoration: none; border-bottom: 2px solid transparent; }
+.section-nav a:hover { color: var(--wine); border-color: var(--line); }
+.section-nav a[aria-current] { color: var(--wine); border-color: currentColor; font-weight: 700; }
+@media (max-width: 600px) {
+  .section-nav { gap: 2px 16px; }
+  .section-nav a { font-size: 13px; }
+}

@@ -1,5 +1,5 @@
 import { plans } from './sections';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent, type FormEvent } from 'react';
 import { lessons, phaseNames, type Lesson } from '../server/lessons';
 
 type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: number; note: string; practicedAt: string };
@@ -85,11 +85,26 @@ function timerBackground(remaining: number) {
   return `conic-gradient(var(--wine) 0 ${elapsed}%, transparent 0), conic-gradient(${sections.join(', ')})`;
 }
 
-function PracticeSchedule({ lessonId }: { lessonId: string }) {
+function sectionUrl(id: string, index: number) {
+  return `/lesson?plan=${id}&section=${index + 1}`;
+}
+
+function linkedSection() {
+  const index = Number(new URLSearchParams(window.location.search).get('section')) - 1;
+  return schedule[index] ? index : -1;
+}
+
+type SectionClick = (event: MouseEvent<HTMLAnchorElement>, index: number) => void;
+
+function PracticeSchedule({ lessonId, onSelect }: { lessonId: string; onSelect: SectionClick }) {
   return (
     <ol className="time-split" aria-label="Practice schedule">
       {schedule.map(({ minutes }, index) => (
-        <li key={index}><b>{minutes} min</b> {plans[lessonId][index][0]}</li>
+        <li key={index}>
+          <a href={sectionUrl(lessonId, index)} onClick={event => onSelect(event, index)}>
+            <b>{minutes} min</b> {plans[lessonId][index][0]}
+          </a>
+        </li>
       ))}
     </ol>
   );
@@ -110,6 +125,7 @@ function AutumnLeavesLink() {
 
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  const [preview, setPreview] = useState(false);
   const [timerHovered, setTimerHovered] = useState(false);
   const [restart, setRestart] = useState(0);
   const [timer, setTimer] = useState(15 * 60); const [running, setRunning] = useState(false); const [view, setView] = useState('Dashboard'); const [notice, setNotice] = useState('');
@@ -152,7 +168,13 @@ function App() {
   useEffect(() => {
     function syncRoute() {
       const path = window.location.pathname.replace(/\/$/, '') || '/';
-      if (path === pages.Lesson) setSelectedLesson(new URLSearchParams(window.location.search).get('plan'));
+      const index = path === pages.Lesson ? linkedSection() : -1;
+      setPreview(index >= 0);
+      if (path === pages.Lesson) {
+        setSelectedLesson(new URLSearchParams(window.location.search).get('plan'));
+        setRunning(false);
+        setTimer(schedule[index]?.start ?? 900);
+      }
       setView(Object.keys(pages).find(name => pages[name] === path) ?? 'Dashboard');
       setSettingsOpen(false);
     }
@@ -161,7 +183,7 @@ function App() {
     return () => window.removeEventListener('popstate', syncRoute);
   }, []);
   useEffect(() => { void loadData(); }, []);
-  useEffect(() => { setTimer(lesson.duration * 60); setRunning(false); setNotice(''); }, [lesson.id]);
+  useEffect(() => { setTimer(schedule[linkedSection()]?.start ?? lesson.duration * 60); setRunning(false); setNotice(''); }, [lesson.id]);
   useEffect(() => { if (!running) return; const tick = window.setInterval(() => setTimer((value) => { if (value <= 1) { setRunning(false); setNotice('Beautiful work. Your 15 minutes are up.'); return 0; } return value - 1; }), 1000); return () => window.clearInterval(tick); }, [running, restart]);
   async function toggleStep(index: number) {
     if (!data) return; const next = checked.includes(index) ? checked.filter((item) => item !== index) : [...checked, index].sort((a, b) => a - b);
@@ -173,6 +195,7 @@ function App() {
   async function signOut() { await fetch('/api/auth/sign-out', { method: 'POST' }); setData(null); }
   function navigate(label: string, index = lessonIndex) {
     if (label === 'Settings') { setSettingsOpen(true); return; }
+    setPreview(false);
     const path = label === 'Lesson' ? lessonUrl(index) : pages[label];
     if (label === 'Lesson') setSelectedLesson(index === todayIndex ? null : lessons[index].id);
     if (window.location.pathname + window.location.search !== path) window.history.pushState(null, '', path);
@@ -180,7 +203,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const isLesson = view === 'Lesson';
-  const activeLesson = isLesson && running;
+  const activeLesson = isLesson && (running || preview);
   const [navOpen, setNavOpen] = useState(false);
   const collapsed = activeLesson && !navOpen;
   useEffect(() => {
@@ -192,15 +215,35 @@ function App() {
   const [label, instruction, indices = [sectionIndex]] = plans[lesson.id][sectionIndex];
   const showClefs = lesson.id === 'keyboard-geography' && sectionIndex === 1;
   const showTriad = lesson.id === 'keyboard-geography' && sectionIndex === 3;
+  useEffect(() => {
+    if (!isLesson || loading || !data || preview) return;
+    const path = running ? sectionUrl(lesson.id, sectionIndex) : lessonUrl(lessonIndex);
+    if (location.pathname + location.search !== path) window.history.replaceState(null, '', path);
+  }, [isLesson, loading, !!data, preview, running, lessonIndex, sectionIndex, todayIndex]);
+
+  function openSection(event: MouseEvent<HTMLAnchorElement>, index: number) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (activeLesson && index === sectionIndex) return;
+    window.history.pushState(null, '', sectionUrl(lesson.id, index));
+    setSelectedLesson(lesson.id);
+    setView('Lesson');
+    setPreview(!running);
+    setTimer(schedule[index].start);
+    setRestart(value => value + 1);
+    setNotice('');
+    window.scrollTo(0, 0);
+  }
   const nextSection = schedule[sectionIndex + 1];
   const sectionComplete = indices.every(index => checked.includes(index));
   function advanceSection() {
-    if (!nextSection) setRunning(false);
+    if (!nextSection) { setRunning(false); setPreview(false); }
+    else if (preview) window.history.pushState(null, '', sectionUrl(lesson.id, sectionIndex + 1));
     setTimer(nextSection?.start ?? 0);
     setRestart(value => value + 1);
   }
   function resetTimer(whole: boolean) {
-    if (whole) setRunning(false);
+    if (whole) { setRunning(false); setPreview(false); }
     setTimer(whole ? lesson.duration * 60 : section.start);
     setRestart(value => value + 1);
     setNotice('');
@@ -229,9 +272,10 @@ function App() {
         {!running && (
           <button className="button primary timer-start" onClick={() => {
             if (timer === 0) setTimer(lesson.duration * 60);
+            setPreview(false);
             setRunning(true);
           }}>
-            {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : isLesson
+            {preview ? '▶ Start section' : timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : isLesson
               ? <><span className="play-icon" aria-hidden="true">▶</span>Start Practice</>
               : '▶ Start Practice'}
           </button>
@@ -249,7 +293,7 @@ function App() {
           </button>
         </div>
       )}
-      {isLesson && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
+      {isLesson && !activeLesson && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}
     </div>
   );
   return <div className={collapsed ? 'app-shell nav-collapsed' : 'app-shell'}>
@@ -317,8 +361,21 @@ function App() {
             {offset !== 0 && lessonIndex > 0 && pageLink(lessonIndex - 1, offset === 1 ? '← Today' : '← Previous Lesson')}
             {lessonIndex < lessons.length - 1 && pageLink(lessonIndex + 1, offset === 0 ? 'Tomorrow →' : offset === -1 ? 'Today →' : 'Next Lesson →')}
           </nav>}
-          {!activeLesson && lessonPicker}
+          {activeLesson ? (
+            <button className="back-overview" onClick={() => {
+              setRunning(false);
+              setTimer(lesson.duration * 60);
+              navigate('Lesson');
+            }}>← Lesson overview</button>
+          ) : lessonPicker}
           <h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : dayTitle}</h1>
+          {activeLesson && <nav className="section-nav" aria-label="Lesson sections">
+            {plans[lesson.id].map(([name], index) => (
+              <a key={index} href={sectionUrl(lesson.id, index)}
+                aria-current={index === sectionIndex ? 'step' : undefined}
+                onClick={event => openSection(event, index)}>{name}</a>
+            ))}
+          </nav>}
         </header>}
         {activeLesson ? (
           <div className="lesson-heading section-guide">
@@ -339,7 +396,7 @@ function App() {
         )}
           {isLesson && timerPanel}
         </div>
-        {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{isLesson && offset !== 0 ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} />}</div>}
+        {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{isLesson && offset !== 0 ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}</div>}
         <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>
           {!activeLesson && lesson.id === 'keyboard-geography' && index === 6 && <AutumnLeavesLink />}
           {checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
