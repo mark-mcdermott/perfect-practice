@@ -79,8 +79,8 @@ function App() {
     const now = new Date(); const monday = new Date(now); monday.setHours(0, 0, 0, 0); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
     return Array.from({ length: 7 }, (_, day) => (data?.entries ?? []).filter((entry) => { const date = new Date(entry.practicedAt); return date >= new Date(monday.getTime() + day * 86_400_000) && date < new Date(monday.getTime() + (day + 1) * 86_400_000); }).reduce((sum, entry) => sum + entry.minutes, 0));
   }, [data]);
-  async function loadData() {
-    setLoading(true); setError('');
+  async function loadData(background = false) {
+    if (!background) setLoading(true); setError('');
     try { const response = await fetch('/api/practice'); const json = await response.json(); if (response.status === 401) { setData(null); setError(''); } else if (!response.ok) throw new Error(json.error || 'Could not load your practice data.'); else { setData(json); setError(''); } }
     catch (caught) { setData(null); setError(caught instanceof Error ? caught.message : 'Practice setup needs attention.'); }
     finally { setLoading(false); }
@@ -102,7 +102,7 @@ function App() {
     setData({ ...data, progress: [...data.progress.filter((item) => item.lessonId !== lesson.id), { lessonId: lesson.id, checked: next, completedAt: next.length >= lesson.steps.length ? new Date().toISOString() : null }] });
     const response = await fetch('/api/practice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lessonId: lesson.id, checked: next }) });
     if (!response.ok) { setNotice('Could not save that change. Check your connection.'); void loadData(); }
-    else if (next.length === lesson.steps.length) { setNotice('Lesson complete. Nice, steady work.'); void loadData(); }
+    else if (next.length === lesson.steps.length) { setNotice('Lesson complete. Nice, steady work.'); void loadData(true); }
   }
   async function signOut() { await fetch('/api/auth/sign-out', { method: 'POST' }); setData(null); }
   function navigate(label: string) {
