@@ -88,7 +88,7 @@ function PracticeSchedule({ lessonId }: { lessonId: string }) {
 }
 
 const pages: Record<string, string> = {
-  Dashboard: '/', Today: '/today', Curriculum: '/curriculum', Repertoire: '/repertoire',
+  Dashboard: '/', Today: '/today', Curriculum: '/curriculum', Repertoire: '/repertoire', Progress: '/progress',
 };
 
 function App() {
@@ -140,11 +140,7 @@ function App() {
     const path = pages[label] ?? '/';
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
     setView(label);
-    if (pages[label]) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    requestAnimationFrame(() => document.getElementById(label.toLowerCase())?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const isToday = view === 'Today';
   const activeLesson = isToday && running;
@@ -225,9 +221,9 @@ function App() {
     )}
     <aside id="practice-nav" className="sidebar"><Brand/><nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
-      {view === 'Repertoire' ? (
+      {view === 'Repertoire' || view === 'Progress' ? (
         <section className="library-page">
-          <h1>Repertoire</h1>
+          <h1>{view}</h1>
           <p>Nothing yet, but coming soon.</p>
         </section>
       ) : view === 'Curriculum' ? (
