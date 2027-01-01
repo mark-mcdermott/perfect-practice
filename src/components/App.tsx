@@ -174,6 +174,9 @@ function App() {
   const displayEntries = data.entries.slice(0, 3);
   const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const phaseCompleted = (phase: number) => data.progress.filter((p) => p.completedAt && lessons.find((l) => l.id === p.lessonId)?.phase === phase).length;
+  const lessonPicker = (
+    <div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div>
+  );
   const timerPanel = (
       <div className="timer-panel" onPointerLeave={() => setTimerHovered(false)}>
         <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
@@ -184,7 +187,9 @@ function App() {
             if (timer === 0) setTimer(lesson.duration * 60);
             setRunning(true);
           }}>
-            {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'}
+            {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : isToday
+              ? <><span className="play-icon" aria-hidden="true">▶</span>Start Practice</>
+              : '▶ Start Practice'}
           </button>
         )}
         {!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
@@ -218,10 +223,10 @@ function App() {
     <main className="main-content">
       {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
-        {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}><h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
+        {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}>{!activeLesson && lessonPicker}<h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
         {activeLesson ? (
           <div className="lesson-heading section-guide">{instruction}</div>
-        ) : <div className="lesson-heading"><div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div><h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
+        ) : <div className="lesson-heading">{!isToday && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
         <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (
           <div className="notation">
             {(!activeLesson || showClefs) && <>

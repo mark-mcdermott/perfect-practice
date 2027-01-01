@@ -22,7 +22,7 @@
 .today .lesson-picker { appearance: none; -webkit-appearance: none; max-width: 100%; cursor: pointer; }
 
 .today .time-split {
-  margin-top: 12px;
+  margin-top: clamp(56px, 8vh, 100px);
   flex-direction: column;
   align-items: center;
   gap: 18px;
@@ -167,3 +167,10 @@
 @media (max-width: 760px) {
   .dashboard:not(.today) .checklist .step-text { font-size: 13px; }
 }
+
+.today-header:not(.active) .lesson-select-row { margin: 12px 0 20px 3px; }
+.today .lesson-heading:not(.section-guide) { padding-bottom: clamp(36px, 4vh, 56px); }
+.today .lesson-heading h2 { margin-bottom: 16px; }
+.today-header:not(.active) ~ .lesson-work .notation { margin-bottom: 30px; }
+.today-header:not(.active) ~ .checklist { margin-top: 36px; }
+.today .play-icon { display: inline-block; margin-right: 10px; transform: translateY(1px); }
