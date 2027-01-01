@@ -119,6 +119,11 @@ function App() {
   }
   const isToday = view === 'Today';
   const activeLesson = isToday && running;
+  const [navOpen, setNavOpen] = useState(false);
+  const collapsed = activeLesson && !navOpen;
+  useEffect(() => {
+    if (!activeLesson) setNavOpen(false);
+  }, [activeLesson]);
   const sectionIndex = schedule.findIndex(({ start, minutes }, index) =>
     timer > start - minutes * 60 || index === schedule.length - 1);
   const section = schedule[sectionIndex];
@@ -137,8 +142,18 @@ function App() {
   const displayEntries = data.entries.slice(0, 3);
   const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const phaseCompleted = (phase: number) => data.progress.filter((p) => p.completedAt && lessons.find((l) => l.id === p.lessonId)?.phase === phase).length;
-  return <div className="app-shell">
-    <aside className="sidebar"><Brand/><nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
+  return <div className={collapsed ? 'app-shell nav-collapsed' : 'app-shell'}>
+    {activeLesson && (
+      <button className="sidebar-toggle" aria-controls="practice-nav" aria-expanded={navOpen}
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setNavOpen(!navOpen)}>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="3"/>
+          <path d="M8 4v16"/>
+          <path d={collapsed ? 'm14 9 3 3-3 3' : 'm17 9-3 3 3 3'}/>
+        </svg>
+      </button>
+    )}
+    <aside id="practice-nav" className="sidebar"><Brand/><nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
       {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">

@@ -63,3 +63,24 @@
   .today .section-guide ~ .lesson-work .timer-panel { grid-row: auto; }
 }
 .section-guide ~ .lesson-work .notation { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+.nav-collapsed .sidebar { display: none; }
+.nav-collapsed .main-content { margin-left: 0; padding-bottom: 60px; }
+.sidebar-toggle {
+  position: fixed;
+  z-index: 5;
+  left: 158px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--wine);
+  border-radius: 10px;
+}
+.sidebar-toggle:hover, .sidebar-toggle:focus-visible { background: #eadfce; }
+@media (max-width: 760px) {
+  .sidebar-toggle { top: auto; bottom: 68px; left: 8px; }
+}
+.nav-collapsed .sidebar-toggle { top: auto; left: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); }
