@@ -6,7 +6,18 @@ type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: numbe
 type Progress = { lessonId: string; checked: number[]; completedAt: string | null };
 type Data = { user: { name: string; email: string }; entries: Entry[]; progress: Progress[]; lessons: Lesson[] };
 
-function Brand() { return <div className="brand"><div className="piano-mark" aria-hidden="true"><i/><i/><i/><i/><i/></div><strong>Jazz<br/>Practice</strong><small>Play · Learn · Improvise</small></div>; }
+function Brand() {
+  return <div className="brand">
+    <svg className="piano-mark" viewBox="0 0 36 40" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="38" rx="2" fill="#fdf8ee" stroke="currentColor" strokeWidth="2"/>
+      <path d="M8.4 2v36 M14.8 2v36 M21.2 2v36 M27.6 2v36" stroke="currentColor"/>
+      {[8.4, 14.8, 27.6].map(x => (
+        <rect key={x} x={x - 2} y="1" width="4" height="21" rx=".5" fill="currentColor"/>
+      ))}
+    </svg>
+    <strong>Jazz<br/>Practice</strong><small>Play · Learn · Improvise</small>
+  </div>;
+}
 
 function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
