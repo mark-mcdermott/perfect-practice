@@ -55,7 +55,10 @@ export function Repertoire({path,user}:{path:string;user:string}) {
       <a href={format?'/repertoire/'+song.slug:'/repertoire'}>← {format?'All formats':'Repertoire'}</a>
     </div>
     {visible.map(kind=><FormatPanel key={kind} user={user} song={song} format={kind} solo={!!format}/>)}
-    {!format && <div className="song-links">{song.links.map(([label,url])=>
+    {song.source && <p className="song-source">Source · <a href={song.source.url} target="_blank" rel="noreferrer">
+      {song.source.channel} on {song.source.platform} ↗
+    </a></p>}
+    {!format && song.links.length > 0 && <div className="song-links">{song.links.map(([label,url])=>
       <a key={url} href={url} target={url.startsWith('https:')?'_blank':undefined} rel="noreferrer">{label}</a>)}</div>}
   </section>;
 }

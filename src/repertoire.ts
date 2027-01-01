@@ -10,23 +10,32 @@ export type Song = {
   title: string;
   artist: string;
   files: Partial<Record<Format,string>>;
+  source?: { platform: 'YouTube' | 'SoundCloud'; url: string; channel: string };
   links: [string,string][];
 };
 
 export const songs: Song[] = [
   {
-    slug:'firewood', title:'Firewood (feat. Leo Goh)', artist:'Siskyou',
+    slug:'firewood', title:'Firewood (feat. Leo Goh)', artist:'SISKIYOU',
+    source:{platform:'SoundCloud',channel:'SISKIYOU',url:'https://soundcloud.com/siskiyousound/firewood-ft-leo-goh'},
     files:{mp3:'firewood.mp3'}, links:[],
   },
   {
     slug:'funky-jam', title:'Funky Jam', artist:'Thiago Gomes',
+    source:{platform:'YouTube',channel:'Thiago Gomes',url:'https://www.youtube.com/watch?v=a57VrjEOBn4'},
     files:{mp4:'funky-jam.mp4',mp3:'funky-jam.mp3'},
-    links:[['Little Phatty lesson','/lesson?plan=funk-phatty'],['Original on YouTube ↗','https://www.youtube.com/watch?v=a57VrjEOBn4']],
+    links:[['Little Phatty lesson','/lesson?plan=funk-phatty']],
+  },
+  {
+    slug:'saga-of-harrison-crabfeathers', title:'Saga Of Harrison Crabfeathers', artist:'Dave Anderson Trio',
+    source:{platform:'YouTube',channel:'The Dave Anderson Trio - Topic',url:'https://www.youtube.com/watch?v=JpVc4LPl-JU'},
+    files:{mp4:'saga-of-harrison-crabfeathers.mp4',mp3:'saga-of-harrison-crabfeathers.mp3'}, links:[],
   },
   {
     slug:'smooth-criminal-remix', title:'Smooth Criminal (Remix)', artist:'Haywyre',
+    source:{platform:'YouTube',channel:'Haywyre',url:'https://www.youtube.com/watch?v=vLXS0EGwCZg'},
     files:{mp4:'smooth-criminal-remix.mp4',mp3:'smooth-criminal-remix.mp3'},
-    links:[['Smooth Criminal lessons','/side-quests?track=smooth-criminal'],['Original on YouTube ↗','https://www.youtube.com/watch?v=vLXS0EGwCZg']],
+    links:[['Smooth Criminal lessons','/side-quests?track=smooth-criminal']],
   },
   {
     slug:'ugly-sweater', title:'Ugly Sweater', artist:'Samashi',

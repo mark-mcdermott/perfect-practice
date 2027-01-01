@@ -485,7 +485,8 @@
 .song-format button span { color:var(--wine); width:1em; }
 .song-format header div, .song-links { display:flex; flex-wrap:wrap; gap:12px 20px; }
 .song-format :is(video,audio,iframe) { display:block; margin-top:18px; width:100%; border:none; border-radius:10px; }
-.song-format video { aspect-ratio:16/9; background:var(--ink); }
+.song-source { margin:20px 0; font-size:14px; color:var(--muted); }
+.song-format video { aspect-ratio:auto 16/9; max-height:75vh; object-fit:contain; background:var(--ink); }
 .song-format iframe { height:clamp(420px,72vh,850px); }
 .song-format #score iframe { height:630px; }
 .song-links { margin-top:30px; }

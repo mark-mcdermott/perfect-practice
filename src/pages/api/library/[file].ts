@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { signedInUser } from '../../../server/account';
 
 const recordings = new Map([
+  ['saga-of-harrison-crabfeathers.mp4', {type:'video/mp4', size:9060724, artist:'dave-anderson-trio', folder:'saga-of-harrison-crabfeathers'}],
+  ['saga-of-harrison-crabfeathers.mp3', {type:'audio/mpeg', size:10612120, artist:'dave-anderson-trio', folder:'saga-of-harrison-crabfeathers'}],
   ['funky-jam.mp4', {type:'video/mp4', size:20576737, artist:'thiago-gomes', folder:'funky-jam'}],
   ['funky-jam.mp3', {type:'audio/mpeg', size:3137965, artist:'thiago-gomes', folder:'funky-jam'}],
   ['smooth-criminal-remix.mp4', {type:'video/mp4', size:31950075, artist:'haywyre', folder:'smooth-criminal-remix'}],
