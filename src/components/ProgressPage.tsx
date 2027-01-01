@@ -6,6 +6,16 @@ import { lessons, phaseNames } from '../server/lessons';
 export type Entry = { id: string; lessonId: string; lessonTitle: string; minutes: number; note: string; practicedAt: string };
 export type Progress = { lessonId: string; checked: number[]; completedAt: string | null };
 
+const mainIds = new Set(lessons.map(lesson => lesson.id));
+function meetsMainGoal(rows: Entry[]) {
+  return rows.reduce((sum, row) => mainIds.has(row.lessonId) ? sum + row.minutes : sum, 0) >= 15;
+}
+
+function GoalBadge() {
+  const label = '15+ minutes of main curriculum practice';
+  return <span className="main-goal" role="img" aria-label={label} title={label}>✓</span>;
+}
+
 export function practiceWeek(entries: Entry[], today: number, offset = 0) {
   const monday = new Date(today);
   monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7 + offset * 7);
@@ -105,10 +115,14 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
         </header>
         <small aria-live="polite">{range.formatRange(week[0].date, week[6].date)} · {duration(total)}</small>
         <div className="report-bars">
-          {week.map(({ date, minutes }) => <div key={date.getTime()} aria-current={date.getTime() === today ? 'date' : undefined}>
-            <div><b style={{ height: minutes / peak * 80 + '%' }}>{minutes > 0 && <span title={duration(minutes)}>{minutes < 1 ? '<1' : Math.floor(minutes)}</span>}</b></div>
-            <span>{date.toLocaleDateString('en-US', {weekday: 'short'})}</span>
-          </div>)}
+          {week.map(({ date, minutes, sessions }) => {
+            const met = meetsMainGoal(sessions);
+            const label = duration(minutes) + (met ? ' · Main curriculum goal met' : ' · Under 15 min of main curriculum');
+            return <div key={date.getTime()} aria-current={date.getTime() === today ? 'date' : undefined}>
+              <div><b className={met ? undefined : "below-goal"} title={label} style={{ height: minutes / peak * 80 + '%' }}>{minutes > 0 && <span aria-label={label}>{minutes < 1 ? '<1' : Math.floor(minutes)}</span>}</b></div>
+              <span>{date.toLocaleDateString('en-US', {weekday: 'short'})}</span>
+            </div>;
+          })}
         </div>
       </section>
       <section className="card report-course">
@@ -137,14 +151,15 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
     </section>}
     <section className="report-journal">
       <h2>Practice journal</h2>
-      <p>Side quests show daily stopwatch time and exercises checked off. Main lessons log their planned time once on completion.</p>
+      <p><GoalBadge /> 15+ minutes of main curriculum practice. Main lessons log planned time on completion. Side quests use the stopwatch.</p>
       {entries.length ? <div className="card">
         {Array.from(journal, ([day, rows]) => {
+          const badge = meetsMainGoal(rows) && <GoalBadge />;
           const items = rows.map(entry => {
             const index = lessons.findIndex(item => item.id === entry.lessonId);
             const track = trackFor(entry.lessonId);
             return <button className="report-entry" key={entry.id} disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
-              <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}</time>
+              <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}{rows.length === 1 && badge}</time>
               <strong>{track ? <small>{track.title} · Side Quest · Lesson {track.lessons.findIndex(item => item.id === entry.lessonId) + 1}</small> : index >= 0 && <small>Main curriculum · Lesson {index + 1}</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
               <span>{entry.minutes ? duration(entry.minutes) : 'Untimed'}</span><span aria-hidden="true">→</span>
             </button>;
@@ -153,7 +168,7 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
           const { title, copy, total } = summarizeDay(rows, day, completedOn);
           return <details className="journal-day" key={day}>
             <summary className="report-entry">
-              <time>{range.format(day)}</time>
+              <time>{range.format(day)}{badge}</time>
               <strong><span>{title}</span><small>{copy}</small></strong>
               <span>{total ? duration(total) : 'Untimed'}</span>
               <span aria-hidden="true">⌄</span>
