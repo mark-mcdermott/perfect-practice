@@ -87,6 +87,10 @@ function PracticeSchedule({ lessonId }: { lessonId: string }) {
   );
 }
 
+const pages: Record<string, string> = {
+  Dashboard: '/', Today: '/today', Curriculum: '/curriculum', Repertoire: '/repertoire',
+};
+
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [timerHovered, setTimerHovered] = useState(false);
@@ -112,7 +116,8 @@ function App() {
   }
   useEffect(() => {
     function syncRoute() {
-      setView(window.location.pathname.replace(/\/$/, '') === '/today' ? 'Today' : 'Dashboard');
+      const path = window.location.pathname.replace(/\/$/, '') || '/';
+      setView(Object.keys(pages).find(name => pages[name] === path) ?? 'Dashboard');
       setSettingsOpen(false);
     }
     syncRoute();
@@ -132,14 +137,13 @@ function App() {
   async function signOut() { await fetch('/api/auth/sign-out', { method: 'POST' }); setData(null); }
   function navigate(label: string) {
     if (label === 'Settings') { setSettingsOpen(true); return; }
-    const path = label === 'Today' ? '/today' : '/';
+    const path = pages[label] ?? '/';
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
     setView(label);
-    if (label === 'Dashboard' || label === 'Today') {
+    if (pages[label]) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (label === 'Curriculum') setExpanded(true);
     requestAnimationFrame(() => document.getElementById(label.toLowerCase())?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }
   const isToday = view === 'Today';
@@ -221,6 +225,46 @@ function App() {
     )}
     <aside id="practice-nav" className="sidebar"><Brand/><nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Today'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
+      {view === 'Repertoire' ? (
+        <section className="library-page">
+          <h1>Repertoire</h1>
+          <p>Nothing yet, but coming soon.</p>
+        </section>
+      ) : view === 'Curriculum' ? (
+        <div className="library-page">
+          <h1>Curriculum</h1>
+          <p>{completedLessons} of {lessons.length} lessons complete</p>
+          {phaseNames.map((name, index) => {
+            const phase = lessons.filter(item => item.phase === index + 1);
+            return (
+              <section className="course-phase" key={name}>
+                <header>
+                  <span>Phase {index + 1}</span>
+                  <h2>{name}</h2>
+                  <small>{phaseCompleted(index + 1)} / {phase.length} complete</small>
+                </header>
+                <div className="card">
+                  {phase.map(item => {
+                    const record = data.progress.find(entry => entry.lessonId === item.id);
+                    return (
+                      <button className="course-lesson" key={item.id} onClick={() => {
+                        setSelectedLesson(item.id);
+                        navigate('Today');
+                      }}>
+                        <span className="course-number">{String(lessons.indexOf(item) + 1).padStart(2, '0')}</span>
+                        <span><strong>{item.title}</strong><small>{item.subtitle}</small></span>
+                        <span className="course-status">{record?.completedAt ? '✓ Complete' :
+                          record?.checked.length ? `${record.checked.length} of ${item.steps.length} steps` : `${item.duration} min`}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : <>
       {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
         {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}>{!activeLesson && lessonPicker}<h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
@@ -253,10 +297,11 @@ function App() {
       <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
         {timerPanel}
       </aside>
-      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map((entry, index) => <div className="journal-row" key={entry.id}><time>{index === 0 ? today : new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span><em>{index === 0 ? 'Felt good!' : index === 1 ? 'Smooth scales.' : 'Keep going…'}</em></div>) : <div className="empty-journal"><span>♫</span><p>Your first practice is waiting.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => { setExpanded(true); navigate('Curriculum'); }}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
+      <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map((entry, index) => <div className="journal-row" key={entry.id}><time>{index === 0 ? today : new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span><em>{index === 0 ? 'Felt good!' : index === 1 ? 'Smooth scales.' : 'Keep going…'}</em></div>) : <div className="empty-journal"><span>♫</span><p>Your first practice is waiting.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => navigate('Curriculum')}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
       <section className="quote-banner"><b>“</b><em>Consistency over intensity. Your 15 minutes count.</em><span>— Jazz Practice</span><div className="quote-staff" aria-hidden="true"/></section>
       </>}
       </div>
+      </>}
     </main>
     {settingsOpen && <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}><section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" aria-label="Close settings" onClick={() => setSettingsOpen(false)}>×</button><p className="eyebrow">YOUR ACCOUNT</p><h2 id="settings-title">Practice stays yours.</h2><p>Your practice journal and lesson progress are saved privately to this account.</p><div className="account-detail"><small>Signed in as</small><strong>{data.user.name}</strong><span>{data.user.email}</span></div><button className="button outline full" onClick={() => void signOut()}>Log out</button></section></div>}
   </div>;
