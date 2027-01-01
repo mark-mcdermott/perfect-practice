@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { signedInUser } from '../../../server/account';
 
 const recordings = new Map([
+  ['resistance-spor-remix.mp4', {type:'video/mp4', size:20468932, artist:'muse', folder:'resistance-spor-remix'}],
+  ['resistance-spor-remix.mp3', {type:'audio/mpeg', size:11295484, artist:'muse', folder:'resistance-spor-remix'}],
   ['saga-of-harrison-crabfeathers.mp4', {type:'video/mp4', size:9060724, artist:'dave-anderson-trio', folder:'saga-of-harrison-crabfeathers'}],
   ['saga-of-harrison-crabfeathers.mp3', {type:'audio/mpeg', size:10612120, artist:'dave-anderson-trio', folder:'saga-of-harrison-crabfeathers'}],
   ['funky-jam.mp4', {type:'video/mp4', size:20576737, artist:'thiago-gomes', folder:'funky-jam'}],

@@ -27,6 +27,11 @@ export const songs: Song[] = [
     links:[['Little Phatty lesson','/lesson?plan=funk-phatty']],
   },
   {
+    slug:'resistance-spor-remix', title:'Resistance (Spor Remix)', artist:'Muse',
+    source:{platform:'YouTube',channel:'Stanislav Maevsky',url:'https://www.youtube.com/watch?v=5NP1kSeEhaY'},
+    files:{mp4:'resistance-spor-remix.mp4',mp3:'resistance-spor-remix.mp3'}, links:[],
+  },
+  {
     slug:'saga-of-harrison-crabfeathers', title:'Saga Of Harrison Crabfeathers', artist:'Dave Anderson Trio',
     source:{platform:'YouTube',channel:'The Dave Anderson Trio - Topic',url:'https://www.youtube.com/watch?v=JpVc4LPl-JU'},
     files:{mp4:'saga-of-harrison-crabfeathers.mp4',mp3:'saga-of-harrison-crabfeathers.mp3'}, links:[],
