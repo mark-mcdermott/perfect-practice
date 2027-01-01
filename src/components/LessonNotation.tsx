@@ -68,7 +68,16 @@ export function LessonStaff({ example }: { example: Example }) {
   const { title, pitches, chord, bass = false } = example;
   const notes = pitches.split(' ');
   const names = notes.map(note => note.slice(0, -1));
-  const width = Math.max(166, chord ? 166 : 48 + notes.length * 27);
+  // Reserve space before each altered pitch so its accidental clears the previous note.
+  const spacing = Math.max(26, 120 / notes.length);
+  let cursor = 42;
+  const centers = names.map(name => {
+    if (name.length > 1) cursor += 13;
+    const center = cursor + spacing / 2;
+    cursor += spacing;
+    return center;
+  });
+  const width = chord ? 166 : cursor + 5;
   const y = (step: number) => 68 - step * 5.5;
   return <div className="notation-panel lesson-staff">
     <h3>{title}</h3>
@@ -78,19 +87,19 @@ export function LessonStaff({ example }: { example: Example }) {
       <text x="2" y={bass ? 57 : 64} fontSize={bass ? 42 : 54}>{bass ? '𝄢' : '𝄞'}</text>
       {notes.map((note, index) => {
         const step = staffStep(note, bass);
-        const x = chord ? width / 2 : 43 + (index + .5) * (width - 43) / notes.length;
+        const x = chord ? width / 2 : centers[index];
         const accidental = names[index].slice(1);
         const ledger = [];
         for (let line = -2; line >= step; line -= 2) ledger.push(line);
         for (let line = 10; line <= step; line += 2) ledger.push(line);
         return <g key={index}>
           {ledger.map(line => <path key={line} d={`M${x - 12} ${y(line)}h24`} stroke="currentColor" />)}
-          {accidental && <text x={x - 10 - (chord && names[index - 1]?.length > 1 ? 12 : 0)}
-            y={y(step) + 6} textAnchor="end" fontSize="19">{accidental}</text>}
+          {accidental && <text x={x - 9 - (chord && names[index - 1]?.length > 1 ? 12 : 0)}
+            y={y(step) + 6} textAnchor="end" fontSize="17">{accidental}</text>}
           <ellipse cx={x} cy={y(step)} rx="7" ry={chord ? 4.5 : 5.4}
             transform={`rotate(-14 ${x} ${y(step)})`} stroke={chord ? 'currentColor' : 'none'}
             strokeWidth="2" fill={chord ? 'none' : 'currentColor'} />
-          {!chord && <text x={x} y="106" textAnchor="middle" fontSize="17" fontStyle="italic">{names[index]}</text>}
+          {!chord && <text x={x} y="106" textAnchor="middle" fontSize="17" fontStyle="italic">{names[index].replace("♮", "")}</text>}
         </g>;
       })}
       {chord && <text x={width / 2} y="106" textAnchor="middle" fontSize="17" fontStyle="italic">{names.join(' – ')}</text>}
