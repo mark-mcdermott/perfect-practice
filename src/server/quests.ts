@@ -1,3 +1,4 @@
+import { funk } from './funk';
 import { effects } from './effects';
 import { haywyre } from './haywyre';
 import { vintage } from './vintage';
@@ -189,7 +190,7 @@ const beats = {
   ],
 };
 
-export const quests = [machine, original[1], drums, beats, vintage, haywyre, effects];
+export const quests = [machine, original[1], drums, beats, vintage, haywyre, effects, funk];
 // Retain the original IDs and exercises for existing links and saved progress.
 export const refreshers = [original[0], original[2]];
 const tracks = [...quests, ...refreshers];

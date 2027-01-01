@@ -1,3 +1,4 @@
+import { BassLab } from './BassLab';
 import { EffectsLab } from './EffectsLab';
 import { CoverLog } from './CoverLog';
 import { KeysLab } from './KeysLab';
@@ -25,6 +26,10 @@ function QuestArt({ id }: { id: string }) {
       <circle cx="60" cy="40" r="26" fill="none" stroke="#bd822c"/>
       <circle cx="60" cy="40" r="15" fill="#912f33"/>
       <path d="M56 32v16l12-8z" fill="#fff5e2"/>
+    </> : id === 'funk-bass' ? <>
+      <rect x="4" y="10" width="112" height="60" rx="7" fill="#392822"/>
+      {[22,47,72,97].map((x,i)=><g key={x}><circle cx={x} cy="30" r="9" fill="#dcc199"/><path d={`M${x} 30l${i*3-5} -7`} stroke="#35251c" strokeWidth="2"/></g>)}
+      <path d="M12 60l23-14v14l23-14v14l23-14v14l23-14v14" stroke="#eeb651" strokeWidth="2" fill="none"/>
     </> : id === 'audio-effects' ? <>
       {[20,46,72,98].map((x,i)=><g key={x}><path d={`M${x} 9v62`} stroke="#9f886a" strokeWidth="3"/>
         <rect x={x-9} y={[17,47,30,12][i]} width="18" height="17" rx="4" fill="#761e20"/></g>)}
@@ -63,6 +68,7 @@ export function SideQuests({ progress, trackId }: { progress: Progress[]; trackI
     <a className="quest-back" href="/side-quests">← Side Quests</a>
     <h1>{track.title}</h1><p>{track.description}</p>
     <div className="quest-meta">{count(track.lessons)} of {track.lessons.length} lessons complete · 15 min each</div>
+    {track.id==='synthesis' && <p><a className="quest-back" href="/side-quests?track=funk-bass">Build a funk bass →</a></p>}
     {track.id==='synthesis' && <a className="quest-back" href="/lesson?plan=fx-chorus">Hear how chorus works →</a>}
     {track.id==='smooth-criminal' && <a className="quest-back" href="/lesson?plan=fx-compression">Learn compression before sidechaining →</a>}
     {track.phases.map((phase, i) => {
@@ -103,6 +109,7 @@ const patterns: Record<string, [string, number[]][]> = {
 };
 
 export function StepReference({ id }: { id: string }) {
+  if (id.startsWith('funk-')) return <BassLab key={id} id={id}/>;
   if (id.startsWith('fx-')) return <EffectsLab key={id} id={id}/>;
   if (id.startsWith('sc-')) return <CoverLog id={id}/>;
   if (id.startsWith('keys-')) return <KeysLab key={id} id={id}/>;
