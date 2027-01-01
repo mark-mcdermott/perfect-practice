@@ -44,19 +44,27 @@ function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
 function Staff({ type }: { type: 'treble' | 'bass' | 'triad' }) {
   if (type === 'triad') return <div className="staff triad"><div className="staff-lines"/><span className="whole-note n1"/><span className="whole-note n2"/><span className="whole-note n3"/><em>C – E – G</em></div>;
   const treble = type === 'treble';
-  const names = treble ? ['F', 'A', 'C', 'E'] : ['G', 'B', 'D', 'F', 'A'];
-  return <div className={`staff ${type}`}>
-    <div className="staff-lines"/>
-    <b>{treble ? '𝄞' : '𝄢'}</b>
-    <div className="staff-notes">
-      {names.map((name, index) => (
-        <span key={name}>
-          <span className="note" style={{ top: (treble ? 66.5 : 72) - index * 11 }}/>
-          <em>{name}</em>
-        </span>
-      ))}
+  const rows = [
+    { label: 'Lines', notes: treble ? 'EGBDF' : 'GBDFA', bottom: 72 },
+    { label: 'Spaces', notes: treble ? 'FACE' : 'ACEG', bottom: 66.5 },
+  ];
+  return <>{rows.map(({ label, notes, bottom }) => (
+    <div className="clef-example" key={label}>
+      <div className="staff-label">{label}</div>
+      <div className={`staff ${type}`}>
+        <div className="staff-lines"/>
+        <b>{treble ? '𝄞' : '𝄢'}</b>
+        <div className="staff-notes">
+          {Array.from(notes, (name, index) => (
+            <span key={name}>
+              <span className="note" style={{ top: bottom - index * 11 }}/>
+              <em>{name}</em>
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
-  </div>;
+  ))}</>;
 }
 
 const durations = [3, 2, 3, 4, 3];

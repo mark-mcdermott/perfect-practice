@@ -209,3 +209,6 @@
 @media (min-width: 761px) {
   .hero-copy .pill { max-width: calc(100% - 150px); }
 }
+.clef-example { margin-top: 12px; }
+.staff-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.clef-example .staff { margin-top: -10px; height: 106px; }
