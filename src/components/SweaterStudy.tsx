@@ -31,9 +31,9 @@ export function SweaterStudy({ cursor = -1 }: { cursor?: number }) {
     </svg>
     <p>Red oval · upper note &nbsp; Red squiggle · rest &nbsp; Green · low oval &nbsp; X · every eighth</p>
     <label><input type="checkbox" checked={counts} onChange={e=>setCounts(e.target.checked)}/> Show counts</label>
-    <p><label>Listen along · choose your local MP3
+    <p><label>Use a different recording
       <input style={{display:'block',maxWidth:'100%'}} type="file" accept="audio/*" onChange={e=>setFile(e.target.files?.[0])}/>
     </label></p>
-    {file && src && <audio controls src={src} style={{width:'100%'}}/>}
+    <audio controls preload="none" aria-label="Ugly Sweater by Samashi" src={src || '/api/library/recording.mp3'} style={{width:'100%'}}/>
   </section>;
 }

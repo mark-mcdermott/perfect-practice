@@ -116,7 +116,7 @@ export function StepReference({ id }: { id: string }) {
   if (id.startsWith('fx-')) return <EffectsLab key={id} id={id}/>;
   if (id.startsWith('sc-')) return <CoverLog id={id}/>;
   if (id.startsWith('keys-')) return <KeysLab key={id} id={id}/>;
-  if (id === 'sample-sweater') return <SampleStudy/>;
+  if (id === 'sample-sweater') return <SampleStudy recording="/api/library/recording.mp3"/>;
   if (id === 'kit-sweater') return <SweaterStudy/>;
   if (id.startsWith('kit-')) return <DrumStudy key={id} id={id}/>;
   if (['beats-pocket','beats-swing','tr08-pocket'].includes(id)) return <TimingLab key={id} pocket={id === 'beats-pocket'} />;

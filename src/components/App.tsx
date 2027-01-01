@@ -391,7 +391,13 @@ function App() {
       ) : view === 'Repertoire' ? (
         <section className="library-page">
           <h1>{view}</h1>
-          <p>Nothing yet, but coming soon.</p>
+          <article className="card" style={{padding:24}}>
+            <small>Samashi · Drum kit · 70 BPM</small><h2>Ugly Sweater</h2>
+            <audio controls preload="none" aria-label="Ugly Sweater" src="/api/library/recording.mp3" style={{width:'100%',marginBlock:16}}/>
+            <p><a className="quest-back" href="/sheet-music/ugly-sweater-samashi-drums">Read the drum score →</a></p>
+            <p><a href="/lesson?plan=kit-map">Practice bar 6</a> · <a href="/lesson?plan=sample-sweater">Explore the sample</a></p>
+            <p>Download originals · <a href="/api/library/recording.mp3?download">MP3</a> · <a href="/api/library/drums.pdf?download">PDF</a></p>
+          </article>
         </section>
       ) : view === 'Curriculum' ? (
         <div className="library-page">

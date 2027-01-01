@@ -14,6 +14,8 @@ if (!await signedInUser(Astro.request)) return Astro.redirect('/?open=drum-score
   </head>
   <body>
     <nav><a href="/side-quests?track=drums">← Drums</a><button type="button">Print score</button></nav>
+    <nav class="listen"><audio controls preload="none" aria-label="Ugly Sweater" src="/api/library/recording.mp3"></audio>
+      <a href="/repertoire">Recording &amp; originals →</a></nav>
     <DrumScore/>
     <script>
       document.querySelector('nav button')?.addEventListener('click', () => window.print());
