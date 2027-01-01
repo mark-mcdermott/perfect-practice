@@ -164,7 +164,7 @@ function App() {
     <main className="main-content">
       {!isToday && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">JAZZ KEYBOARD CURRICULUM</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week <b>⌄</b></button></header>}
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
-        {isToday && <header className="today-header"><h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
+        {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}><h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
         {activeLesson ? (
           <div className="lesson-heading section-guide">{instruction}</div>
         ) : <div className="lesson-heading"><div className="lesson-select-row">{!isToday && <span className="lesson-tag">Lesson {lessons.findIndex((item) => item.id === lesson.id) + 1} of {lessons.length}</span>}<label className="lesson-picker-label" htmlFor="lesson-picker">Choose lesson</label><select className="lesson-picker" id="lesson-picker" value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)}>{lessons.map((item, index) => <option key={item.id} value={item.id}>Lesson {index + 1} · {item.title}</option>)}</select></div><h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
@@ -180,14 +180,21 @@ function App() {
           <div className="timer-panel"><div className="timer-ring" style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div></div><button className="button primary timer-start" onClick={() => { if (timer === 0) setTimer(lesson.duration * 60); setRunning(!running); }}>{running ? 'Ⅱ Pause' : timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'} <span>{running ? '' : '▶'}</span></button>{!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
           {isToday && (running || timer < lesson.duration * 60) && (
             <div className="timer-actions">
-              {timer > 0 && <button onClick={() => resetTimer(false)}>↶ Restart section</button>}
-              <button onClick={() => resetTimer(true)}>Reset timer</button>
+              {timer > 0 && (
+                <button aria-label="Restart section timer" title="Restart section timer" onClick={() => resetTimer(false)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>
+                </button>
+              )}
+              <button aria-label="Reset whole timer" title="Reset whole timer" onClick={() => resetTimer(true)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.6 7M12 7v5l3 2"/></svg>
+              </button>
             </div>
           )}
           {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
         </div></div>
         {!activeLesson && (isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule lessonId={lesson.id} />}</div>}
         <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
+        </section>
           {activeLesson && sectionComplete && (
             <div className="section-actions">
               <button className="button primary" onClick={advanceSection}>
@@ -195,7 +202,6 @@ function App() {
               </button>
             </div>
           )}
-        </section>
       </section>
       {!isToday && <>
       <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>

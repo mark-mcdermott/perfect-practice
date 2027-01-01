@@ -55,10 +55,12 @@
 }
 .today .section-guide { grid-column: 1; font: 400 20px/1.55 var(--serif); max-width: 56ch; }
 .today .section-guide ~ .lesson-work .timer-panel { grid-row: 2 / 6; }
-.timer-actions { display: grid; width: 100%; max-width: 196px; }
-.timer-actions button { color: var(--wine); font-size: 13px; font-weight: 600; min-height: 38px; background: transparent; border: 0; border-radius: 20px; }
-.timer-actions button:first-child { border: 1px solid var(--line); }
-.timer-actions button:hover { background: #eadfce; }
+.today-header.active h1 { margin-block: clamp(24px, 5vh, 66px) clamp(28px, 4vh, 48px); }
+.today .section-guide { padding-bottom: clamp(24px, 4vh, 44px); }
+.timer-actions { display: flex; justify-content: flex-end; width: 100%; max-width: 196px; }
+.timer-actions button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #937f6b; }
+.timer-actions svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.timer-actions button:hover, .timer-actions button:focus-visible { color: var(--wine); background: #eadfce; }
 @media (max-width: 600px) {
   .today .section-guide ~ .lesson-work .timer-panel { grid-row: auto; }
 }
@@ -84,4 +86,4 @@
   .sidebar-toggle { top: auto; bottom: 68px; left: 8px; }
 }
 .nav-collapsed .sidebar-toggle { top: auto; left: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); }
-.section-actions { display: flex; justify-content: flex-end; padding: 12px 0 4px; }
+.section-actions { grid-column: 1; display: flex; justify-content: flex-end; margin-top: 28px; }
