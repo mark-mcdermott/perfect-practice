@@ -99,6 +99,15 @@ const pages: Record<string, string> = {
   Dashboard: '/', Today: '/today', Curriculum: '/curriculum', Repertoire: '/repertoire', Progress: '/progress',
 };
 
+function AutumnLeavesLink() {
+  return (
+    <a className="listening-link" href="https://www.youtube.com/watch?v=sSRLR7DQ6Dg"
+      target="_blank" rel="noopener noreferrer" aria-label="Autumn Leaves on YouTube (opens in new tab)">
+      YouTube <span aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
 function App() {
   const [data, setData] = useState<Data | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [timerHovered, setTimerHovered] = useState(false);
@@ -279,7 +288,12 @@ function App() {
       <div className={isToday ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
         {isToday && <header className={activeLesson ? 'today-header active' : 'today-header'}>{!activeLesson && lessonPicker}<h1 aria-live="polite">{activeLesson ? `${section.minutes} min ${label}` : 'Today'}</h1></header>}
         {activeLesson ? (
-          <div className="lesson-heading section-guide">{instruction}</div>
+          <div className="lesson-heading section-guide">
+            {instruction}
+            {lesson.id === 'keyboard-geography' && label === 'listening' && (
+              <div className="listening-resource">Autumn Leaves <AutumnLeavesLink /></div>
+            )}
+          </div>
         ) : <div className="lesson-heading">{!isToday && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
         <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (
           <div className="notation">
@@ -293,7 +307,9 @@ function App() {
           {isToday && timerPanel}
         </div>
         {!activeLesson && (isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule lessonId={lesson.id} />}</div>}
-        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
+        <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>
+          {!activeLesson && lesson.id === 'keyboard-geography' && index === 6 && <AutumnLeavesLink />}
+          {checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
         </section>
           {activeLesson && sectionComplete && (
             <div className="section-actions">

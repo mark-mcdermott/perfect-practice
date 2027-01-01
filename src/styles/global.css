@@ -212,3 +212,7 @@
 .clef-example { margin-top: 12px; }
 .staff-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .clef-example .staff { margin-top: -10px; height: 106px; }
+.listening-resource { display: flex; align-items: center; gap: 14px; margin-top: 22px; font-style: italic; }
+.listening-link { flex: none; color: var(--wine); font: 600 13px/1.6 'DM Sans', sans-serif; text-underline-offset: 3px; }
+.listening-link:hover { color: var(--wine-dark); }
+@media (max-width: 600px) { .listening-link + .hand-note { display: none; } }
