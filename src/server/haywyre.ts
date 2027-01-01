@@ -1,7 +1,7 @@
 import { unit } from './questUnit';
 
 export const haywyre = {
-  id: 'smooth-criminal', title: 'Smooth Criminal (Haywyre Cover)',
+  id: 'smooth-criminal', title: 'Smooth Criminal (Haywyre cover)',
   description: 'Transcribe by ear, build your FL Studio session and arrange a live performance. Repeat each 15-minute study for as many passages as it takes.',
   phases: ['Hear and transcribe', 'Explain the music', 'Build in FL Studio', 'Play and improvise', 'Design the live set'],
   lessons: [

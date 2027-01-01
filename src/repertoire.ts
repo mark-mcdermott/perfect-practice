@@ -16,15 +16,15 @@ export type Song = {
 
 export const songs: Song[] = [
   {
-    slug:'firewood', title:'Firewood (feat. Leo Goh)', artist:'SISKIYOU',
-    source:{platform:'SoundCloud',channel:'SISKIYOU',url:'https://soundcloud.com/siskiyousound/firewood-ft-leo-goh'},
-    files:{mp3:'firewood.mp3'}, links:[],
-  },
-  {
-    slug:'funky-jam', title:'Funky Jam', artist:'Thiago Gomes',
+    slug:'funky-jam', title:'Deep House (moog & dx-7)', artist:'Thiago Gomes',
     source:{platform:'YouTube',channel:'Thiago Gomes',url:'https://www.youtube.com/watch?v=a57VrjEOBn4'},
     files:{mp4:'funky-jam.mp4',mp3:'funky-jam.mp3'},
     links:[['Little Phatty lesson','/lesson?plan=funk-phatty']],
+  },
+  {
+    slug:'firewood', title:'Firewood', artist:'SISKIYOU',
+    source:{platform:'SoundCloud',channel:'SISKIYOU',url:'https://soundcloud.com/siskiyousound/firewood-ft-leo-goh'},
+    files:{mp3:'firewood.mp3'}, links:[],
   },
   {
     slug:'iambic-5-poetry', title:'Iambic 5 Poetry', artist:'Squarepusher',
@@ -42,7 +42,7 @@ export const songs: Song[] = [
     files:{mp4:'saga-of-harrison-crabfeathers.mp4',mp3:'saga-of-harrison-crabfeathers.mp3'}, links:[],
   },
   {
-    slug:'smooth-criminal-remix', title:'Smooth Criminal (Remix)', artist:'Haywyre',
+    slug:'smooth-criminal-remix', title:'Smooth Criminal (Haywyre cover)', artist:'Haywyre',
     source:{platform:'YouTube',channel:'Haywyre',url:'https://www.youtube.com/watch?v=vLXS0EGwCZg'},
     files:{mp4:'smooth-criminal-remix.mp4',mp3:'smooth-criminal-remix.mp3'},
     links:[['Smooth Criminal lessons','/side-quests?track=smooth-criminal']],
