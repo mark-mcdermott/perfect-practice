@@ -1,3 +1,4 @@
+import { EntryAudio, ManualPractice, useClips } from './JournalTools';
 import { duration } from './practiceTime';
 import { quests, trackFor } from '../server/quests';
 import { useState } from 'react';
@@ -41,7 +42,8 @@ const localDay = (date: string) => new Date(date).setHours(0, 0, 0, 0);
 
 function summarizeDay(rows: Entry[], day: number, completedOn: Map<string, number>) {
   const ids = new Set(rows.map(row => row.lessonId));
-  const tracks = new Set(rows.map(row => trackFor(row.lessonId)));
+  const independent = rows.filter(row => row.lessonId.startsWith('manual:'));
+  const tracks = new Set(rows.filter(row => !row.lessonId.startsWith('manual:')).map(row => trackFor(row.lessonId)));
   const titles: string[] = [];
   const details: string[] = [];
   for (const track of tracks) {
@@ -62,6 +64,10 @@ function summarizeDay(rows: Entry[], day: number, completedOn: Map<string, numbe
       details.push(`Lesson${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')}`);
     }
   }
+  if (independent.length) {
+    titles.push('Independent practice');
+    details.push(independent.map(item=>item.lessonTitle).join(', '));
+  }
   return {
     title: titles.join(' · ') || 'Practice',
     copy: details.join(' · ') || `${rows.length} entries`,
@@ -70,6 +76,7 @@ function summarizeDay(rows: Entry[], day: number, completedOn: Map<string, numbe
 }
 
 export function ProgressPage({ entries, progress, today, days, minutes, openLesson, openCurriculum }: Props) {
+  const audio = useClips();
   const [offset, setOffset] = useState(0);
   const week = practiceWeek(entries, today, offset);
   const total = week.reduce((sum, day) => sum + day.minutes, 0);
@@ -151,6 +158,8 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
     </section>}
     <section className="report-journal">
       <h2>Practice journal</h2>
+      <ManualPractice/>
+      {audio.failed && <small role="alert">Recordings couldn’t load. Refresh to try again.</small>}
       <p><GoalBadge /> 15+ minutes of main curriculum practice. Main lessons log planned time on completion. Side quests use the stopwatch.</p>
       {entries.length ? <div className="card">
         {Array.from(journal, ([day, rows]) => {
@@ -158,15 +167,20 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
           const items = rows.map(entry => {
             const index = lessons.findIndex(item => item.id === entry.lessonId);
             const track = trackFor(entry.lessonId);
-            return <button className="report-entry" key={entry.id} disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
+            return <div key={entry.id} className="journal-item">
+              <button className="report-entry" disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
               <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}{rows.length === 1 && badge}</time>
-              <strong>{track ? <small>{track.title} · Side Quest · Lesson {track.lessons.findIndex(item => item.id === entry.lessonId) + 1}</small> : index >= 0 && <small>Main curriculum · Lesson {index + 1}</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
-              <span>{entry.minutes ? duration(entry.minutes) : 'Untimed'}</span><span aria-hidden="true">→</span>
-            </button>;
+              <strong>{track ? <small>{track.title} · Side Quest · Lesson {track.lessons.findIndex(item => item.id === entry.lessonId) + 1}</small> : index >= 0 ? <small>Main curriculum · Lesson {index + 1}</small> : <small>Independent practice</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
+              <span>{entry.minutes ? duration(entry.minutes) : 'Untimed'}</span><span aria-hidden="true">{track || index >= 0 ? '→' : ''}</span>
+              </button>
+              <EntryAudio entry={entry.id} clips={audio.clips.filter(c=>c.entry===entry.id)} add={audio.add} remove={audio.remove}/>
+            </div>;
           });
           if (rows.length === 1) return items[0];
           const { title, copy, total } = summarizeDay(rows, day, completedOn);
-          return <details className="journal-day" key={day}>
+          return <details className="journal-day" key={day} onToggle={e=>{
+            if (!e.currentTarget.open) e.currentTarget.querySelectorAll('details').forEach(el=>el.open=false);
+          }}>
             <summary className="report-entry">
               <time>{range.format(day)}{badge}</time>
               <strong><span>{title}</span><small>{copy}</small></strong>

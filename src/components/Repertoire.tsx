@@ -28,7 +28,8 @@ function FormatPanel({song,format,user,solo}: {song:Song;format:Format;user:stri
       </div>
     </header>
     <div id={format} hidden={!open}>
-      {open && (format==='mp4' ? <video aria-label={title} controls playsInline preload="metadata" src={src}/> :
+      {open && (format==='midi' ? <p>Open the MIDI file in your DAW or notation editor.</p> :
+        format==='mp4' ? <video aria-label={title} controls playsInline preload="metadata" src={src}/> :
         format==='mp3' ? <audio aria-label={title} controls preload="none" src={src}/> :
         <iframe loading="lazy" title={title} src={src}/>)}
     </div>

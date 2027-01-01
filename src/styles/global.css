@@ -344,7 +344,7 @@
 .journal-day summary strong { min-width: 0; }
 .journal-day:not([open]) summary strong > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .journal-day[open] summary > span:last-child { transform: rotate(180deg); }
-.report-journal .card > * + *, .journal-day > .report-entry + .report-entry { border-top: 1px solid var(--line); }
+.report-journal .card > * + *, .journal-day > .journal-item { border-top: 1px solid var(--line); }
 .report-entry strong { color: var(--ink); font: 600 18px/1.3 var(--serif); }
 .report-entry small { display: block; }
 @media (max-width: 990px) {
@@ -533,3 +533,18 @@
   .song-index a { flex-direction:column; gap:4px; padding:16px 0; }
   .song-format header { flex-direction:column; gap:12px; }
 }
+
+.manual-log, .entry-audio { font-size: 13px; }
+.manual-log { margin-top: 12px; }
+.manual-log summary, .entry-audio summary { color: var(--wine); font-weight: 600; cursor: pointer; list-style: none; width: fit-content; }
+.manual-log form { display: grid; gap: 14px; padding: 18px 0; max-width: 500px; }
+.manual-log input, .manual-log textarea { display: block; width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #fffcf5; margin-top: 5px; }
+.manual-log textarea { min-height: 80px; }
+.manual-log button, .entry-audio button { width: fit-content; border: 1px solid var(--line); border-radius: 20px; padding: 7px 14px; margin: 8px 8px 8px 0; }
+.journal-item .report-entry { padding-bottom: 6px; overflow-wrap: anywhere; }
+.journal-item .report-entry:disabled { opacity: 1; cursor: default; }
+.entry-audio { padding: 0 22px 18px 155px; }
+.entry-audio audio { display: block; width: min(100%, 440px); margin: 8px 0; }
+.entry-audio input { max-width: 100%; }
+.entry-audio small { display: block; margin-top: 8px; }
+@media(max-width: 600px) { .entry-audio { padding: 0 16px 16px; } }

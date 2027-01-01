@@ -29,3 +29,8 @@ button:hover { background:#f0e3d0 }
 .listen audio { width:min(640px,100%) }
 .embedded nav, .embedded .score header, .embedded .score footer { display:none }
 .embedded .score { width:100%; margin:0; padding:0; border:0 }
+
+.score h2 { margin: 24px 0 6px; font-size: 24px }
+#main-loop { border-bottom: 1px solid #ddcfba; padding-bottom: 20px; break-inside: avoid }
+.loop-files { display: flex; flex-wrap: wrap; gap: 20px }
+@media print { #main-loop { display: none } }

@@ -19,15 +19,31 @@ const symbols = {
   four: <text x="4.5" y="4">4</text>,
 };
 
-export function DrumScore() {
+type StaffData = {first:number; last:number; lines:Record<string,string>; beams:string; marks:Record<string,number[][]>}[];
+export function DrumScore({loop}: {loop?: StaffData}) {
   return <main className="score">
     <header><div><small>Drum kit · 4/4 · ♩ = 70</small>
       <h1>Ugly Sweater</h1><p>Samashi</p></div>
       <a href="/lesson?plan=kit-map">Practice bar 6 →</a>
     </header>
-    <div className="staves" tabIndex={0} role="region" aria-label="Full drum score. Scroll horizontally on smaller screens.">
-      {systems.map(({first,last,lines,beams,marks}) =>
-        <svg key={first} id={'bar-'+first} viewBox="19 -35 560 69" role="img" aria-label={'Bars '+first+' through '+last}>
+    <section id="main-loop">
+      <h2>Main loop</h2>
+      {loop && <Staff data={loop} label="Main loop · two measures of 4/4"/>}
+      <div className="loop-files">
+        <a href="/api/library/main-loop.pdf">View loop PDF</a>
+        <a href="/api/library/main-loop.mid?download">Download MIDI ↓</a>
+      </div>
+    </section>
+    <h2>Full transcription</h2>
+    <Staff data={systems} label="Full drum score. Scroll horizontally on smaller screens."/>
+    <footer>Drum transcription · 37 bars · The source has no kit legend. Check instrument assignments against the recording.</footer>
+  </main>;
+}
+
+function Staff({data,label}: {data: StaffData | typeof systems; label: string}) {
+  return <div className="staves" tabIndex={0} role="region" aria-label={label}>
+      {data.map(({first,last,lines,beams,marks}) =>
+        <svg key={first} id={data === systems ? 'bar-'+first : 'loop-bars'} viewBox="19 -35 560 69" role="img" aria-label={'Bars '+first+' through '+last}>
           <text x="22" y="-14" fontSize="9" fill="var(--wine)">{first}</text>
           {[-2,-1,0,1,2].map(n=><path key={n} d={`M${first===1?67.3:42.5} ${n*4.96}H569.5`} stroke="currentColor" strokeWidth=".53" opacity=".72"/>)}
           {Object.entries(lines).map(([width,d])=><path key={width} d={d} stroke="currentColor" strokeWidth={width}/>)}
@@ -37,7 +53,5 @@ export function DrumScore() {
               {points.map(([x,y]: number[],i: number)=><g key={i} transform={`translate(${x} ${y})`}>{symbols[name as keyof typeof symbols]}</g>)}
             </g>)}
         </svg>)}
-    </div>
-    <footer>Drum transcription · 37 bars · The source has no kit legend. Check instrument assignments against the recording.</footer>
-  </main>;
+    </div>;
 }

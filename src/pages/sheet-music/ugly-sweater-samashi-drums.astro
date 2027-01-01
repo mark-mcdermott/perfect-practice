@@ -1,10 +1,14 @@
 ---
+import { get } from '@vercel/blob';
 import { DrumScore } from '../../components/DrumScore';
 import { signedInUser } from '../../server/account';
 import '../../styles/score.css';
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 if (!await signedInUser(Astro.request)) return Astro.redirect('/?open=drum-score');
+const loop = await get('samashi/ugly-sweater/main-loop.json', {access:'private'})
+  .then(file => file?.stream ? new Response(file.stream).json() : undefined)
+  .catch(() => undefined);
 ---
 <html lang="en">
   <head>
@@ -16,7 +20,7 @@ if (!await signedInUser(Astro.request)) return Astro.redirect('/?open=drum-score
     <nav><a href="/side-quests?track=drums">← Drums</a><button type="button">Print score</button></nav>
     <nav class="listen"><audio controls preload="none" aria-label="Ugly Sweater" src="/api/library/recording.mp3"></audio>
       <a href="/repertoire/ugly-sweater">Recording &amp; originals →</a></nav>
-    <DrumScore/>
+    <DrumScore loop={loop}/>
     <script>
       document.querySelector('nav button')?.addEventListener('click', () => window.print());
     </script>

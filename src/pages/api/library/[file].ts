@@ -36,6 +36,9 @@ export const POST: APIRoute = async ({request,params,url}) => {
 };
 
 const originals = new Map([
+  ['main-loop.json', { type: 'application/json', size: 1364, hash: '7dfe9d947012e0845db252277b0b33edc5ac982949a64a512798c743da36207c' }],
+  ['main-loop.pdf', { type: 'application/pdf', size: 19037, hash: '1dae9ca43b450840b01cdba2951f128a710be4285e4489a14833109a019b56a7' }],
+  ['main-loop.mid', { type: 'audio/midi', size: 232, hash: '29981c36f0961ee14ff52e62a8839541e2ccab5e680baadcd67bc98daefb0ed6' }],
   ['recording.mp3', { type: 'audio/mpeg', size: 2056228, hash: '5182bf12b64d1220b12c6f7aa22240756c257ec12f997aa98154925100b8e4b6' }],
   ['drums.pdf', { type: 'application/pdf', size: 49751, hash: '4ce5d5a011d569bec097aa0b8abf0b017b905435d6b0921e87618f00b2d4513a' }],
 ]);

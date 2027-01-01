@@ -1,4 +1,6 @@
 export const formats = {
+  loop: 'Main loop · PDF',
+  midi: 'Main loop · MIDI',
   mp4: 'Video · MP4',
   mp3: 'Audio · MP3',
   score: 'Drum score',
@@ -53,7 +55,7 @@ export const songs: Song[] = [
   },
   {
     slug:'ugly-sweater', title:'Ugly Sweater', artist:'Samashi',
-    files:{mp3:'recording.mp3',score:'/sheet-music/ugly-sweater-samashi-drums',pdf:'drums.pdf'},
+    files:{mp3:'recording.mp3',score:'/sheet-music/ugly-sweater-samashi-drums',pdf:'drums.pdf',loop:'main-loop.pdf',midi:'main-loop.mid'},
     lessonIds:['kit-map','kit-sweater','sample-sweater'],
     links:[['Practice bar 6','/lesson?plan=kit-map'],['Explore the sample','/lesson?plan=sample-sweater']],
   },

@@ -29,6 +29,22 @@ export const POST: APIRoute = async ({ request }) => {
     const user = await signedInUser(request);
     if (!user) return Response.json({ error: 'Sign in first.' }, { status: 401 });
     const body = await request.json().catch(() => null);
+    if (body?.action === 'manual') {
+      if (request.headers.get('origin') !== new URL(request.url).origin) return new Response(null,{status:403});
+      const {title, note, minutes, practicedAt, id} = body;
+      if (typeof title !== 'string' || !title.trim() || title.length > 120 ||
+          typeof note !== 'string' || note.length > 1500 ||
+          !Number.isInteger(minutes) || minutes < 1 || minutes > 1440 ||
+          typeof practicedAt !== 'string' || !Number.isFinite(Date.parse(practicedAt)) ||
+          Date.parse(practicedAt) > Date.now()+60000 ||
+          typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) {
+        return Response.json({error:'Check the date, title and minutes.'}, {status:400});
+      }
+      const entry = {id:'manual:'+id, userId:user.id, lessonId:'manual:'+id,
+        lessonTitle:title.trim(), note:note.trim(), minutes, practicedAt:new Date(practicedAt)};
+      const [saved] = await getDb().insert(practiceEntry).values(entry).onConflictDoNothing().returning();
+      return saved ? Response.json({entry:saved}) : new Response(null,{status:409});
+    }
     if (!body || typeof body.lessonId !== 'string') {
       return Response.json({ error: 'That practice update is not valid.' }, { status: 400 });
     }
