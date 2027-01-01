@@ -11,7 +11,7 @@ function Brand() {
     <svg className="piano-mark" viewBox="0 0 36 40" aria-hidden="true">
       <rect x="1" y="1" width="34" height="38" rx="2" fill="#fdf8ee" stroke="currentColor" strokeWidth="2"/>
       <path d="M8.4 2v36 M14.8 2v36 M21.2 2v36 M27.6 2v36" stroke="currentColor"/>
-      {[8.4, 14.8, 27.6].map(x => (
+      {[8.4, 14.8, 21.2].map(x => (
         <rect key={x} x={x - 2} y="1" width="4" height="21" rx=".5" fill="currentColor"/>
       ))}
     </svg>
