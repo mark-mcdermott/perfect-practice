@@ -67,9 +67,9 @@ export function SideQuests({ progress, trackId }: { progress: Progress[]; trackI
       </a>)}</div>
   </section>;
   return <section className="library-page quest-library">
-    <a className="quest-back" href="/side-quests">← Side Quests</a>
     <h1>{track.title}</h1><p>{track.description}</p>
     <div className="quest-meta">{count(track.lessons)} of {track.lessons.length} lessons complete · 15 min each</div>
+    <a className="quest-back" href="/side-quests">← Side Quests</a>
     {track.id==='synthesis' && <p><a className="quest-back" href="/side-quests?track=funk-bass">Build a funk bass →</a></p>}
     {track.id==='synthesis' && <a className="quest-back" href="/lesson?plan=fx-chorus">Hear how chorus works →</a>}
     {track.id==='smooth-criminal' && <a className="quest-back" href="/lesson?plan=fx-compression">Learn compression before sidechaining →</a>}

@@ -465,23 +465,25 @@ function App() {
             <p>Start here or come back after your keyboard lesson.</p></div><span aria-hidden="true">→</span>
           </a>}
         {isLesson && <header className={activeLesson ? 'today-header active' : 'today-header'}>
-          {quest && !activeLesson && <a className="quest-back" href={`/side-quests?track=${quest.id}`}>← {quest.title}</a>}
-          {!activeLesson && <nav className="lesson-pagination" aria-label="Lesson navigation">
-            {(quest || offset !== 0) && lessonIndex > 0 && pageLink(lessonIndex - 1, !quest && offset === 1 ? '← Today' : '← Previous Lesson')}
-            {lessonIndex < lessons.length - 1 && pageLink(lessonIndex + 1, !quest && offset === 0 ? 'Tomorrow →' : !quest && offset === -1 ? 'Today →' : 'Next Lesson →')}
-          </nav>}
-          {activeLesson ? (
-            <button className="back-overview" onClick={() => {
-              setRunning(false);
-              setTimer(lesson.duration * 60);
-              navigate('Lesson');
-            }}>← Lesson overview</button>
-          ) : lessonPicker}
           {activeLesson ? (
             <div className="section-title" aria-live="polite">
               <h1>{label}</h1><span>{section.minutes} min</span>
             </div>
           ) : <h1>{quest?.title ?? dayTitle}</h1>}
+          <div className="lesson-controls">
+            {quest && !activeLesson && <a className="quest-back" href={`/side-quests?track=${quest.id}`}>← {quest.title}</a>}
+            {activeLesson ? (
+              <button className="back-overview" onClick={() => {
+                setRunning(false);
+                setTimer(lesson.duration * 60);
+                navigate('Lesson');
+              }}>← Lesson overview</button>
+            ) : lessonPicker}
+            {!activeLesson && <nav className="lesson-pagination" aria-label="Lesson navigation">
+              {(quest || offset !== 0) && lessonIndex > 0 && pageLink(lessonIndex - 1, !quest && offset === 1 ? '← Today' : '← Previous Lesson')}
+              {lessonIndex < lessons.length - 1 && pageLink(lessonIndex + 1, !quest && offset === 0 ? 'Tomorrow →' : !quest && offset === -1 ? 'Today →' : 'Next Lesson →')}
+            </nav>}
+          </div>
           {activeLesson && <nav className="section-nav" aria-label="Lesson sections">
             {(questLesson?.exercises ?? plans[lesson.id]).map(([name], index) => (
               <a key={index} href={sectionUrl(lesson.id, index)}
