@@ -413,3 +413,14 @@
 .drum-tools.velocity button[aria-pressed=true] { background:var(--wine); color:white }
 .drum-study p { margin:8px 0; line-height:1.55 }
 .drum-study small { display:block; margin-top:10px; color:var(--muted) }
+
+.keys-lab { grid-column:1; min-width:0; margin:16px 0; padding:20px; font-size:13px; accent-color:var(--wine) }
+.keys-lab header,.keys-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px }
+.keys-lab header { justify-content:space-between }
+.keys-lab h3 { font-size:22px; margin:0 }
+.keys-controls button:not(.primary),.keys-options button { border:1px solid var(--line); border-radius:20px; padding:9px 15px; font-weight:600 }
+.keys-controls button[aria-pressed=true],.keys-options button:hover { background:var(--wine); color:white }
+.keys-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:8px }
+.keys-options button { background:#f5ebdb; border-radius:8px; padding:16px 8px; color:var(--wine) }
+.keys-lab small,.keys-lab header span { color:var(--muted); line-height:1.5 }
+.keys-lab p { margin:14px 0 }
