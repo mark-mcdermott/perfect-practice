@@ -174,6 +174,35 @@ function App() {
   const displayEntries = data.entries.slice(0, 3);
   const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const phaseCompleted = (phase: number) => data.progress.filter((p) => p.completedAt && lessons.find((l) => l.id === p.lessonId)?.phase === phase).length;
+  const timerPanel = (
+      <div className="timer-panel" onPointerLeave={() => setTimerHovered(false)}>
+        <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
+          {running && <button className="timer-pause" aria-label="Pause practice" title="Pause practice" onClick={() => setRunning(false)} />}
+        </div>
+        {!running && (
+          <button className="button primary timer-start" onClick={() => {
+            if (timer === 0) setTimer(lesson.duration * 60);
+            setRunning(true);
+          }}>
+            {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'}
+          </button>
+        )}
+        {!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
+      {isToday && (running || timer < lesson.duration * 60) && (
+        <div className="timer-actions" data-revealed={timerHovered}>
+          {timer > 0 && (
+            <button aria-label="Restart section timer" title="Restart section timer" onClick={() => resetTimer(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>
+            </button>
+          )}
+          <button aria-label="Reset whole timer" title="Reset whole timer" onClick={() => resetTimer(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.6 7M12 7v5l3 2"/></svg>
+          </button>
+        </div>
+      )}
+      {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
+    </div>
+  );
   return <div className={collapsed ? 'app-shell nav-collapsed' : 'app-shell'}>
     {activeLesson && (
       <button className="sidebar-toggle" aria-controls="practice-nav" aria-expanded={navOpen}
@@ -202,33 +231,8 @@ function App() {
             {(!activeLesson || showTriad) && <div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div>}
           </div>
         )}
-          <div className="timer-panel" onPointerLeave={() => setTimerHovered(false)}>
-            <div className="timer-ring" onPointerEnter={event => setTimerHovered(event.pointerType === 'mouse')} style={isToday ? { background: timerBackground(timer) } : undefined}><div><strong>{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</strong><small>min</small></div>
-              {running && <button className="timer-pause" aria-label="Pause practice" title="Pause practice" onClick={() => setRunning(false)} />}
-            </div>
-            {!running && (
-              <button className="button primary timer-start" onClick={() => {
-                if (timer === 0) setTimer(lesson.duration * 60);
-                setRunning(true);
-              }}>
-                {timer > 0 && timer < lesson.duration * 60 ? '▶ Resume' : '▶ Start Practice'}
-              </button>
-            )}
-            {!isToday && <button className="button outline overview" onClick={() => setExpanded(!expanded)}>{expanded ? '⌃ Hide lesson notes' : '▶ Lesson Overview'}</button>}
-          {isToday && (running || timer < lesson.duration * 60) && (
-            <div className="timer-actions" data-revealed={timerHovered}>
-              {timer > 0 && (
-                <button aria-label="Restart section timer" title="Restart section timer" onClick={() => resetTimer(false)}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>
-                </button>
-              )}
-              <button aria-label="Reset whole timer" title="Reset whole timer" onClick={() => resetTimer(true)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.6 7M12 7v5l3 2"/></svg>
-              </button>
-            </div>
-          )}
-          {isToday && !running && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} />}
-        </div></div>
+          {isToday && timerPanel}
+        </div>
         {!activeLesson && (isToday || expanded) && <div className="overview-card"><h3>Today’s focus · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isToday && <PracticeSchedule lessonId={lesson.id} />}</div>}
         <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>{checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}
         </section>
@@ -242,6 +246,7 @@ function App() {
       </section>
       {!isToday && <>
       <aside className="right-column"><section className="card progress-card" id="progress"><h2>Your Progress</h2><div className="progress-summary"><div className="progress-ring"><div><strong>{Math.min(100, Math.round((completedLessons / lessons.length) * 100))}%</strong><small>Overall</small></div></div><div className="stats"><div><span>▦</span><p><strong>{statsDays}</strong><small>Days Practiced</small></p></div><div><span>◷</span><p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</strong><small>Total Time</small></p></div><div><span>☆</span><p><strong>{completedLessons}</strong><small>Lessons Complete</small></p></div></div></div><div className="week-chart">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => <div key={day}><span className={`bar ${index === (new Date().getDay() + 6) % 7 ? 'today-bar' : ''}`} style={{ height: `${weeklyMinutes[index] ? Math.max(12, Math.min(70, weeklyMinutes[index] * 2)) : 0}px` }}/><small>{day}</small></div>)}</div></section>
+        {timerPanel}
       </aside>
       <div className="lower-grid"><section className="card journal" id="journal"><div className="card-title"><h2>Weekly Practice Journal</h2><button onClick={() => navigate('Progress')}>View All <b>→</b></button></div>{displayEntries.length ? displayEntries.map((entry, index) => <div className="journal-row" key={entry.id}><time>{index === 0 ? today : new Date(entry.practicedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</time><i className="tiny-check">✓</i><span>{entry.minutes} min · {entry.lessonTitle}</span><em>{index === 0 ? 'Felt good!' : index === 1 ? 'Smooth scales.' : 'Keep going…'}</em></div>) : <div className="empty-journal"><span>♫</span><p>Your first practice is waiting.</p><small>Finish a checklist to add an entry here.</small></div>}</section><section className="card repertoire" id="repertoire"><div className="card-title"><h2>Repertoire</h2><button onClick={() => navigate('Repertoire')}>View All <b>→</b></button></div><div className="rep-content"><div className="album-art" aria-label="Abstract blue jazz club artwork"><span>JAZZ<br/>STANDARDS</span><i/></div><div><h3>Autumn<br/>Leaves</h3><p>Key: G minor · Tempo: 72 BPM</p><ul><li><i className="tiny-check">✓</i> Learn melody</li><li><i className="tiny-check">✓</i> Play chords</li><li><span className="empty-check"/> Add improvisation</li></ul></div></div></section><section className="card roadmap" id="curriculum"><div className="card-title"><h2>Curriculum Roadmap</h2><button onClick={() => { setExpanded(true); navigate('Curriculum'); }}>See all <b>→</b></button></div><div className="roadmap-list">{phaseNames.map((name, index) => <button key={name} className={`roadmap-item ${index === 0 ? 'roadmap-current' : ''}`} onClick={() => { const target = lessons.find((l) => l.phase === index + 1); if (target) setSelectedLesson(target.id); setExpanded(true); }}><i className="road-dot"/><span><strong>Phase {index + 1} – {name}</strong><small>{index === 0 ? `In Progress · ${phaseCompleted(1)} / ${lessons.filter((l) => l.phase === 1).length} lessons` : phaseCompleted(index + 1) ? `${phaseCompleted(index + 1)} lessons complete` : index === 1 ? 'Next up' : 'Coming up'}</small></span></button>)}</div></section></div>
       <section className="quote-banner"><b>“</b><em>Consistency over intensity. Your 15 minutes count.</em><span>— Jazz Practice</span><div className="quote-staff" aria-hidden="true"/></section>

@@ -141,11 +141,15 @@
 .dashboard:not(.today) .notation { padding-block: 24px; }
 .dashboard:not(.today) .notation-panel { padding-block: 12px; }
 .dashboard:not(.today) .notation-panel h3 { margin-bottom: 12px; }
-.dashboard:not(.today) .timer-panel { gap: 14px; }
+.dashboard:not(.today) .lesson-work { display: block; }
+.right-column { row-gap: 32px; }
+.right-column .timer-panel { gap: 14px; padding: 0; border: 0; }
 .dashboard:not(.today) .overview-card { margin-block: 28px 0; padding-block: 20px; }
 .dashboard:not(.today) .checklist { margin-top: var(--section-space); padding-block: 22px 16px; }
 .dashboard:not(.today) .checklist-head { padding-bottom: 16px; }
-.dashboard:not(.today) .checklist li { min-height: 40px; padding-block: 4px; }
+.dashboard:not(.today) .checklist li { min-height: 32px; padding-block: 2px; gap: 9px; }
+.dashboard:not(.today) .check-circle { width: 17px; height: 17px; font-size: 11px; border-width: 1.5px; position: relative; }
+.dashboard:not(.today) .check-circle::after { content: ""; position: absolute; inset: -6px; }
 .progress-card, .lower-grid > .card { padding-block: 24px; }
 .progress-summary { padding-block: 26px; }
 .stats { gap: 20px; }
