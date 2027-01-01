@@ -1,11 +1,6 @@
-import type { Lesson } from './lessons';
-
-type Exercise = [label: string, task: string, practice: string, check: string];
-type Exercises = [Exercise, Exercise, Exercise, Exercise, Exercise];
-export type QuestLesson = Lesson & { exercises: Exercises };
-function unit(id: string, phase: number, title: string, subtitle: string, notes: string, exercises: Exercises): QuestLesson {
-  return { id, phase, title, subtitle, notes, exercises, duration: 15, focus: subtitle, steps: exercises.map(e => e[1]) };
-}
+import { unit } from './questUnit';
+import { drums } from './drums';
+export type { QuestLesson } from './questUnit';
 
 const original = [
   {
@@ -191,7 +186,7 @@ const beats = {
   ],
 };
 
-export const quests = [machine, original[1], beats];
+export const quests = [machine, original[1], drums, beats];
 // Retain the original IDs and exercises for existing links and saved progress.
 export const refreshers = [original[0], original[2]];
 const tracks = [...quests, ...refreshers];

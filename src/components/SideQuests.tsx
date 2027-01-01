@@ -1,3 +1,4 @@
+import { DrumStudy } from './DrumStudy';
 import { TimingLab } from './TimingLab';
 import { quests, refreshers, type QuestLesson } from '../server/quests';
 import type { Progress } from './ProgressPage';
@@ -11,6 +12,12 @@ function QuestArt({ id }: { id: string }) {
       <path d="M11 22h98" stroke="#dd8446" strokeWidth="2"/>
       {[16, 34, 52, 70, 88, 105].map(x => <g key={x}><circle cx={x} cy="37" r="6" fill="#e6d5b8"/><path d={`M${x} 37l2 -5`} stroke="#362821" strokeWidth="2"/></g>)}
       {Array.from({length:16}, (_, i) => <rect key={i} x={12 + i*6.1} y="55" width="5" height="11" rx="1" fill={['#bb4936','#e8873e','#ecbf55','#f7ecdb'][Math.floor(i/4)]}/>)}
+    </> : id === 'drums' ? <>
+      {[29,37,45,53,61].map(y => <path key={y} d={`M6 ${y}H114`} stroke="#b59d80"/>)}
+      {[18,46,74,102].map((x,i) => <g key={x} transform={`translate(${x},0)`} fill="#751e20">
+        <path d={`M-4 21l8 8m0 -8l-8 8 M4 7V${i%2 ? 41 : 57}`} stroke="#751e20" strokeWidth="2"/>
+        <ellipse cy={i%2 ? 41 : 57} rx="5" ry="4"/>
+      </g>)}
     </> : id === 'synthesis' ? <>
       <path d="M5 40H115 M60 5V75" stroke="#d9cbb6"/>
       <path d="M5 40 Q19 -16 33 40 T61 40 T89 40 T117 40" stroke="#751e20" strokeWidth="3" fill="none"/>
@@ -78,6 +85,7 @@ const patterns: Record<string, [string, number[]][]> = {
 };
 
 export function StepReference({ id }: { id: string }) {
+  if (id.startsWith('kit-')) return <DrumStudy key={id} id={id}/>;
   if (['beats-pocket','beats-swing','tr08-pocket'].includes(id)) return <TimingLab key={id} pocket={id === 'beats-pocket'} />;
   const rows = patterns[id];
   if (!rows) return null;
