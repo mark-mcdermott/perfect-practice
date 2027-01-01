@@ -1,3 +1,4 @@
+import { questLessons } from '../../../server/quests';
 import type { APIRoute } from 'astro';
 import { and, desc, eq } from 'drizzle-orm';
 import { getDb } from '../../../server/db';
@@ -31,7 +32,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (!body || typeof body.lessonId !== 'string' || !Array.isArray(body.checked)) {
       return Response.json({ error: 'That practice update is not valid.' }, { status: 400 });
     }
-    const lesson = lessons.find((item) => item.id === body.lessonId);
+    const lesson = [...lessons, ...questLessons].find((item) => item.id === body.lessonId);
     if (!lesson) return Response.json({ error: 'Lesson not found.' }, { status: 404 });
     if (body.checked.some((i: unknown) => !Number.isInteger(i) || (i as number) < 0 || (i as number) >= lesson.steps.length)) {
       return Response.json({ error: 'That practice update is not valid.' }, { status: 400 });

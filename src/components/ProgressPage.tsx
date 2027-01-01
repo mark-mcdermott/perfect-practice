@@ -1,3 +1,4 @@
+import { trackFor } from '../server/quests';
 import { useState } from 'react';
 import { lessons, phaseNames } from '../server/lessons';
 
@@ -30,7 +31,7 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
   const week = practiceWeek(entries, today, offset);
   const total = week.reduce((sum, day) => sum + day.minutes, 0);
   const peak = Math.max(15, ...week.map(day => day.minutes));
-  const completed = new Set(progress.filter(p => p.completedAt).map(p => p.lessonId));
+  const completed = new Set(progress.filter(p => p.completedAt && !trackFor(p.lessonId)).map(p => p.lessonId));
   const next = lessons.findIndex(item => !completed.has(item.id));
   const range = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const canGoBack = entries.some(entry => Date.parse(entry.practicedAt) < week[0].date.getTime());
@@ -76,9 +77,10 @@ export function ProgressPage({ entries, progress, today, days, minutes, openLess
       {entries.length ? <div className="card">
         {entries.map(entry => {
           const index = lessons.findIndex(item => item.id === entry.lessonId);
-          return <button className="report-entry" key={entry.id} disabled={index < 0} onClick={() => openLesson(index)}>
+          const track = trackFor(entry.lessonId);
+          return <button className="report-entry" key={entry.id} disabled={index < 0 && !track} onClick={() => track ? window.location.assign(`/lesson?plan=${entry.lessonId}`) : openLesson(index)}>
             <time dateTime={entry.practicedAt}>{range.format(new Date(entry.practicedAt))}</time>
-            <strong>{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
+            <strong>{track && <small>{track.title} · Side Quest</small>}{entry.lessonTitle}{entry.note && <small>{entry.note}</small>}</strong>
             <span>{entry.minutes} min</span><span aria-hidden="true">→</span>
           </button>;
         })}

@@ -1,8 +1,10 @@
+import { SideQuests, StepReference } from './SideQuests';
+import { trackFor, questLessons } from '../server/quests';
 import { examples, LessonStaff } from './LessonNotation';
 import { guides } from './practiceGuides';
 import { plans } from './sections';
 import { useEffect, useMemo, useState, type MouseEvent, type FormEvent } from 'react';
-import { lessons, phaseNames, type Lesson } from '../server/lessons';
+import { lessons as mainLessons, phaseNames, type Lesson } from '../server/lessons';
 
 import { practiceWeek, ProgressPage, type Entry, type Progress } from './ProgressPage';
 type Data = { user: { name: string; email: string }; entries: Entry[]; progress: Progress[]; lessons: Lesson[] };
@@ -97,12 +99,13 @@ function linkedSection() {
 type SectionClick = (event: MouseEvent<HTMLAnchorElement>, index: number) => void;
 
 function PracticeSchedule({ lessonId, onSelect }: { lessonId: string; onSelect: SectionClick }) {
+  const rows = questLessons.find(item => item.id === lessonId)?.exercises ?? plans[lessonId];
   return (
     <ol className="time-split" aria-label="Practice schedule">
       {schedule.map(({ minutes }, index) => (
         <li key={index}>
           <a href={sectionUrl(lessonId, index)} onClick={event => onSelect(event, index)}>
-            <b>{minutes} min</b> {plans[lessonId][index][0]}
+            <b>{minutes} min</b> {rows[index][0]}
           </a>
         </li>
       ))}
@@ -111,7 +114,7 @@ function PracticeSchedule({ lessonId, onSelect }: { lessonId: string; onSelect: 
 }
 
 const pages: Record<string, string> = {
-  Dashboard: '/', Lesson: '/lesson', Curriculum: '/curriculum', Repertoire: '/repertoire', Progress: '/progress',
+  Dashboard: '/', Lesson: '/lesson', Curriculum: '/curriculum', 'Side Quests': '/side-quests', Repertoire: '/repertoire', Progress: '/progress',
 };
 
 function AutumnLeavesLink() {
@@ -152,6 +155,9 @@ function App() {
     const tick = window.setTimeout(() => setDayStart(new Date().setHours(0, 0, 0, 0)), Math.max(0, tomorrow.getTime() - Date.now()));
     return () => window.clearTimeout(tick);
   }, [dayStart, running, timer]);
+  const [trackId, setTrackId] = useState<string | null>(null);
+  const quest = view === 'Lesson' ? trackFor(selectedLesson) : undefined;
+  const lessons: Lesson[] = quest?.lessons ?? mainLessons;
   const pending = lessons.findIndex(item => !data?.progress.some(record =>
     record.lessonId === item.id && record.completedAt && Date.parse(record.completedAt) < dayStart));
   const todayIndex = pending < 0 ? lessons.length - 1 : pending;
@@ -162,10 +168,10 @@ function App() {
   date.setDate(date.getDate() + offset);
   const dayTitle = offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow'
     : date.toLocaleDateString('en-US', { weekday: 'long' }) + '’s Lesson';
-  const lessonUrl = (index: number) => index === todayIndex ? '/lesson' : '/lesson?plan=' + lessons[index].id;
+  const lessonUrl = (index: number) => !quest && index === todayIndex ? '/lesson' : '/lesson?plan=' + lessons[index].id;
   const progress = data?.progress.find((item) => item.lessonId === lesson.id);
   const checked = progress?.checked ?? [];
-  const completedLessons = data?.progress.filter((item) => item.completedAt).length ?? 0;
+  const completedLessons = data?.progress.filter((item) => item.completedAt && mainLessons.some(l => l.id === item.lessonId)).length ?? 0;
   const totalMinutes = data?.entries.reduce((sum, item) => sum + item.minutes, 0) ?? 0;
   const statsDays = useMemo(() => new Set(data?.entries.map((item) => new Date(item.practicedAt).toDateString())).size, [data]);
   const week = useMemo(() => practiceWeek(data?.entries ?? [], dayStart), [data, dayStart]);
@@ -179,6 +185,7 @@ function App() {
   useEffect(() => {
     function syncRoute() {
       const path = window.location.pathname.replace(/\/$/, '') || '/';
+      setTrackId(new URLSearchParams(window.location.search).get('track'));
       const index = path === pages.Lesson ? linkedSection() : -1;
       setPreview(index >= 0);
       if (path === pages.Lesson) {
@@ -207,8 +214,10 @@ function App() {
   function navigate(label: string, index = lessonIndex) {
     if (label === 'Settings') { setSettingsOpen(true); return; }
     setPreview(false);
+    setTrackId(null);
+    if (quest && label !== 'Lesson') setSelectedLesson(null);
     const path = label === 'Lesson' ? lessonUrl(index) : pages[label];
-    if (label === 'Lesson') setSelectedLesson(index === todayIndex ? null : lessons[index].id);
+    if (label === 'Lesson') setSelectedLesson(!quest && index === todayIndex ? null : lessons[index].id);
     if (window.location.pathname + window.location.search !== path) window.history.pushState(null, '', path);
     setView(label);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -223,8 +232,11 @@ function App() {
   const sectionIndex = schedule.findIndex(({ start, minutes }, index) =>
     timer > start - minutes * 60 || index === schedule.length - 1);
   const section = schedule[sectionIndex];
-  const [label, instruction, indices = [sectionIndex]] = plans[lesson.id][sectionIndex];
-  const [practice, check] = guides[lesson.id][sectionIndex];
+  const questLesson = quest?.lessons[lessonIndex];
+  const exercise = questLesson?.exercises[sectionIndex];
+  const [label, instruction] = exercise ?? plans[lesson.id][sectionIndex];
+  const indices = plans[lesson.id]?.[sectionIndex][2] ?? [sectionIndex];
+  const [practice, check] = exercise?.slice(2) ?? guides[lesson.id][sectionIndex];
   const showScale = (lesson.id === 'keyboard-geography' && sectionIndex === 2) ||
     (lesson.id === 'a-minor' && sectionIndex < 2);
   const showClefs = lesson.id === 'keyboard-geography' && sectionIndex === 1;
@@ -309,6 +321,7 @@ function App() {
       {isLesson && !activeLesson && (timer === lesson.duration * 60 || timer === 0) && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}
     </div>
   );
+  const navView = quest ? 'Side Quests' : view;
   return <div className={collapsed ? 'app-shell nav-collapsed' : 'app-shell'}>
     {activeLesson && (
       <button className="sidebar-toggle" aria-controls="practice-nav" aria-expanded={navOpen}
@@ -326,9 +339,14 @@ function App() {
         event.preventDefault();
         navigate('Dashboard');
       }}><Brand/></a>
-      <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Lesson'], ['▤', 'Curriculum'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={view === label ? 'page' : undefined} className={view === label ? 'nav-active' : ''} onClick={() => navigate(label)}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
+      <nav aria-label="Main navigation">{[['⌂', 'Dashboard'], ['☀', 'Lesson'], ['▤', 'Curriculum'], ['✧', 'Side Quests'], ['♫', 'Repertoire'], ['▥', 'Progress'], ['⚙', 'Settings']].map(([icon, label]) => <button key={label} aria-current={navView === label ? 'page' : undefined} className={navView === label ? 'nav-active' : ''} onClick={() => {
+        if (quest && label === 'Lesson') { window.location.assign('/lesson'); return; }
+        navigate(label);
+      }}><span aria-hidden="true">{icon}</span>{label}</button>)}</nav><button className="profile" onClick={signOut}><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span>{data.user.name}</span><small>Log out</small><span className="profile-chevron">⌄</span></button></aside>
     <main className="main-content">
-      {view === 'Progress' ? (
+      {view === 'Side Quests' ? (
+        <SideQuests trackId={trackId} progress={data.progress} />
+      ) : view === 'Progress' ? (
         <ProgressPage entries={data.entries} progress={data.progress} today={dayStart} days={statsDays} minutes={totalMinutes}
           openLesson={index => navigate('Lesson', index)} openCurriculum={() => navigate('Curriculum')} />
       ) : view === 'Repertoire' ? (
@@ -371,11 +389,12 @@ function App() {
         </div>
       ) : <>
       {!isLesson && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week</button></header>}
-      <div className={isLesson ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
+      <div className={quest ? 'dashboard today quest-practice' : isLesson ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
         {isLesson && <header className={activeLesson ? 'today-header active' : 'today-header'}>
+          {quest && !activeLesson && <a className="quest-back" href={`/side-quests?track=${quest.id}`}>← {quest.title}</a>}
           {!activeLesson && <nav className="lesson-pagination" aria-label="Lesson navigation">
-            {offset !== 0 && lessonIndex > 0 && pageLink(lessonIndex - 1, offset === 1 ? '← Today' : '← Previous Lesson')}
-            {lessonIndex < lessons.length - 1 && pageLink(lessonIndex + 1, offset === 0 ? 'Tomorrow →' : offset === -1 ? 'Today →' : 'Next Lesson →')}
+            {(quest || offset !== 0) && lessonIndex > 0 && pageLink(lessonIndex - 1, !quest && offset === 1 ? '← Today' : '← Previous Lesson')}
+            {lessonIndex < lessons.length - 1 && pageLink(lessonIndex + 1, !quest && offset === 0 ? 'Tomorrow →' : !quest && offset === -1 ? 'Today →' : 'Next Lesson →')}
           </nav>}
           {activeLesson ? (
             <button className="back-overview" onClick={() => {
@@ -388,9 +407,9 @@ function App() {
             <div className="section-title" aria-live="polite">
               <h1>{label}</h1><span>{section.minutes} min</span>
             </div>
-          ) : <h1>{dayTitle}</h1>}
+          ) : <h1>{quest?.title ?? dayTitle}</h1>}
           {activeLesson && <nav className="section-nav" aria-label="Lesson sections">
-            {plans[lesson.id].map(([name], index) => (
+            {(questLesson?.exercises ?? plans[lesson.id]).map(([name], index) => (
               <a key={index} href={sectionUrl(lesson.id, index)}
                 aria-current={index === sectionIndex ? 'step' : undefined}
                 onClick={event => openSection(event, index)}>{name}</a>
@@ -408,7 +427,7 @@ function App() {
             <div className="guide-detail"><h3>Check yourself</h3><p>{check}</p></div>
           </div>
         ) : <div className="lesson-heading">{!isLesson && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
-        <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (
+        <div className="lesson-work">{!quest && (!activeLesson || showClefs || showTriad) && (
           <div className={`notation lesson-examples ${lesson.id === 'keyboard-geography' ? 'foundation' : ''}`}>
             {(showClefs || (!activeLesson && ['keyboard-geography', 'reading-grand-staff'].includes(lesson.id))) && <>
               <div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div>
@@ -420,7 +439,8 @@ function App() {
         )}
           {isLesson && timerPanel}
         </div>
-        {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{isLesson && offset !== 0 ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}</div>}
+        {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{quest || (isLesson && offset !== 0) ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}</div>}
+        {quest && <StepReference id={lesson.id} />}
         <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} onClick={() => void toggleStep(index)}>{step}</button>
           {!activeLesson && lesson.id === 'keyboard-geography' && index === 6 && <AutumnLeavesLink />}
           {checked.includes(index) && <span className="hand-note">{index === 0 ? 'Great!' : 'Solid!'}</span>}</li>)}</ul>{notice && <p className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></p>}

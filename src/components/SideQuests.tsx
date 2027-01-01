@@ -1,0 +1,78 @@
+import { quests, type QuestLesson } from '../server/quests';
+import type { Progress } from './ProgressPage';
+
+const manual = 'https://static.roland.com/assets/media/pdf/TR-08_eng04_W.pdf';
+
+function QuestArt({ id }: { id: string }) {
+  return <svg className="quest-art" viewBox="0 0 120 80" aria-hidden="true">
+    {id === 'tr-08' ? <>
+      <rect x="5" y="6" width="110" height="68" rx="5" fill="#332d29"/>
+      <path d="M11 22h98" stroke="#dd8446" strokeWidth="2"/>
+      {[16, 34, 52, 70, 88, 105].map(x => <g key={x}><circle cx={x} cy="37" r="6" fill="#e6d5b8"/><path d={`M${x} 37l2 -5`} stroke="#362821" strokeWidth="2"/></g>)}
+      {Array.from({length:16}, (_, i) => <rect key={i} x={12 + i*6.1} y="55" width="5" height="11" rx="1" fill={['#bb4936','#e8873e','#ecbf55','#f7ecdb'][Math.floor(i/4)]}/>)}
+    </> : id === 'synthesis' ? <>
+      <path d="M5 40H115 M60 5V75" stroke="#d9cbb6"/>
+      <path d="M5 40 Q19 -16 33 40 T61 40 T89 40 T117 40" stroke="#751e20" strokeWidth="3" fill="none"/>
+      <path d="M5 61V19H33V61H61V19H89V61H117" stroke="#bd822c" strokeWidth="2" fill="none"/>
+    </> : Array.from({length:32}, (_,i) => <rect key={i} x={6+i%8*14} y={13+Math.floor(i/8)*14} width="11" height="11" rx="2"
+      fill={[0,2,4,6,10,14,16,21,24,28].includes(i) ? ['#bd822c','#751e20','#67725a','#332d29'][Math.floor(i/8)] : '#e6d9c6'}/>)}
+  </svg>;
+}
+
+export function SideQuests({ progress, trackId }: { progress: Progress[]; trackId: string | null }) {
+  const track = quests.find(q => q.id === trackId);
+  const saved = (id: string) => progress.find(p => p.lessonId === id);
+  const count = (items: QuestLesson[]) => items.filter(item => saved(item.id)?.completedAt).length;
+  if (!track) return <section className="library-page quest-library">
+    <h1>Side Quests</h1>
+    <p>Pick a track and explore it at your own pace.</p>
+    <div className="quest-list">{quests.map(q =>
+      <a key={q.id} className="card quest-card" href={`/side-quests?track=${q.id}`}>
+        <QuestArt id={q.id}/>
+        <div><h2>{q.title}</h2><p>{q.description}</p>
+          <small>{count(q.lessons)} of {q.lessons.length} lessons complete</small></div>
+        <span aria-hidden="true">→</span>
+      </a>)}</div>
+  </section>;
+  return <section className="library-page quest-library">
+    <a className="quest-back" href="/side-quests">← Side Quests</a>
+    <h1>{track.title}</h1><p>{track.description}</p>
+    <div className="quest-meta">{count(track.lessons)} of {track.lessons.length} lessons complete · 15 min each</div>
+    {track.phases.map((phase, i) => {
+      const items = track.lessons.filter(l => l.phase === i + 1);
+      return <section className="course-phase" key={phase}>
+        <header><span>Phase {i+1}</span><h2>{phase}</h2><small>{count(items)} / {items.length} complete</small></header>
+        <div className="card">{items.map(item => {
+          const record = saved(item.id);
+          return <a key={item.id} href={`/lesson?plan=${item.id}`} className="course-lesson">
+            <span className="course-number">{String(track.lessons.indexOf(item)+1).padStart(2,'0')}</span>
+            <span><strong>{item.title}</strong><small>{item.subtitle}</small></span>
+            <span className="course-status">{record?.completedAt ? '✓ Complete' : record?.checked.length ? `${record.checked.length} of 5 steps` : '15 min'}</span>
+            <span aria-hidden="true">→</span>
+          </a>;
+        })}</div>
+      </section>;
+    })}
+    {track.id === 'tr-08' && <a className="manual-link" href={manual} target="_blank" rel="noopener noreferrer">Roland TR-08 owner’s manual ↗</a>}
+  </section>;
+}
+
+const patterns: Record<string, [string, number[]][]> = {
+  'tr08-steps': [['BD', [1,9]], ['SD', [5,13]], ['Hat', [1,5,9,13]]],
+  'drums-grid': [['Beat', [1,5,9,13]], ['And', [3,7,11,15]]],
+  'drums-backbeat': [['Kick', [1,9]], ['Snare', [5,13]], ['Hat', [1,3,5,7,9,11,13,15]]],
+  'drums-space': [['Early', [1,8]], ['On beat', [1,9]], ['Late', [1,10]]],
+  'drums-fill': [['Kick', [1,9]], ['Snare', [5,13]], ['Tom', [15]]],
+};
+
+export function StepReference({ id }: { id: string }) {
+  const rows = patterns[id];
+  if (!rows) return null;
+  return <figure className="step-reference">
+    <figcaption>{id === 'drums-space' ? 'Compare the second kick' : id === 'drums-fill' ? 'Bar four' : 'One bar · 16 steps'}</figcaption>
+    <div aria-hidden="true"><span/>{Array.from({length:16}, (_,i) => <span key={i}>{i+1}</span>)}</div>
+    {rows.map(([name, steps]) => <div key={name} aria-label={name + ' on steps ' + steps.join(', ')}>
+      <strong>{name}</strong>{Array.from({length:16}, (_,i) => <i key={i} className={steps.includes(i+1) ? 'hit' : ''}/>)}
+    </div>)}
+  </figure>;
+}
