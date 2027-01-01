@@ -27,6 +27,11 @@ export const songs: Song[] = [
     links:[['Little Phatty lesson','/lesson?plan=funk-phatty']],
   },
   {
+    slug:'iambic-5-poetry', title:'Iambic 5 Poetry', artist:'Squarepusher',
+    source:{platform:'YouTube',channel:'Warp Records',url:'https://www.youtube.com/watch?v=xihg0s9_1eo'},
+    files:{mp4:'iambic-5-poetry.mp4',mp3:'iambic-5-poetry.mp3'}, links:[],
+  },
+  {
     slug:'resistance-spor-remix', title:'Resistance (Spor Remix)', artist:'Muse',
     source:{platform:'YouTube',channel:'Stanislav Maevsky',url:'https://www.youtube.com/watch?v=5NP1kSeEhaY'},
     files:{mp4:'resistance-spor-remix.mp4',mp3:'resistance-spor-remix.mp3'}, links:[],
