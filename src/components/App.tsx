@@ -1,3 +1,4 @@
+import { examples, LessonStaff } from './LessonNotation';
 import { guides } from './practiceGuides';
 import { plans } from './sections';
 import { useEffect, useMemo, useState, type MouseEvent, type FormEvent } from 'react';
@@ -42,8 +43,7 @@ function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
     </form><p className="auth-foot">15 minutes is enough to begin.</p></div></main>;
 }
 
-function Staff({ type }: { type: 'treble' | 'bass' | 'triad' }) {
-  if (type === 'triad') return <div className="staff triad"><div className="staff-lines"/><span className="whole-note n1"/><span className="whole-note n2"/><span className="whole-note n3"/><em>C – E – G</em></div>;
+function Staff({ type }: { type: 'treble' | 'bass' }) {
   const treble = type === 'treble';
   const rows = [
     { label: 'Lines', notes: treble ? 'EGBDF' : 'GBDFA', bottom: 72 },
@@ -410,12 +410,13 @@ function App() {
           </div>
         ) : <div className="lesson-heading">{!isLesson && lessonPicker}<h2>{lesson.title}</h2><p>{lesson.subtitle}</p></div>}
         <div className="lesson-work">{(!activeLesson || showClefs || showTriad) && (
-          <div className="notation">
-            {(!activeLesson || showClefs) && <>
+          <div className={`notation lesson-examples ${lesson.id === 'keyboard-geography' ? 'foundation' : ''}`}>
+            {(showClefs || (!activeLesson && ['keyboard-geography', 'reading-grand-staff'].includes(lesson.id))) && <>
               <div className="notation-panel"><h3>Treble clef</h3><Staff type="treble"/></div>
               <div className="notation-panel"><h3>Bass clef</h3><Staff type="bass"/></div>
             </>}
-            {(!activeLesson || showTriad) && <div className="notation-panel"><h3>C major triad</h3><Staff type="triad"/></div>}
+            {(!activeLesson || showTriad) && examples[lesson.id].map(example =>
+              <LessonStaff key={example.title} example={example} />)}
           </div>
         )}
           {isLesson && timerPanel}

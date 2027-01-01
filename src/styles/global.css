@@ -262,3 +262,17 @@
   .scale-chart thead th:not(:first-child) { font-size: 16px; }
   .today .section-guide .guide-intro { font-size: 19px; }
 }
+
+.lesson-examples:not(.foundation) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; padding-block: 20px; }
+.lesson-examples:not(.foundation):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lesson-examples:not(.foundation):has(> :nth-child(4)) > :nth-child(3) { border-left: 0; }
+.lesson-staff svg { display: block; width: 100%; max-height: 134px; margin: 8px auto 0; fill: currentColor; font-family: var(--serif); }
+@media (max-width: 1050px) {
+  .lesson-examples:not(.foundation):has(> :nth-child(3):last-child) { grid-template-columns: 1fr; }
+  .lesson-examples:not(.foundation):has(> :nth-child(3):last-child) > .notation-panel { border: 0; }
+}
+@media (max-width: 600px) {
+  .lesson-examples:not(.foundation) { grid-template-columns: 1fr; }
+  .lesson-examples:not(.foundation) > .notation-panel { border: 0; }
+  .lesson-staff h3 { font-size: 16px; }
+}
