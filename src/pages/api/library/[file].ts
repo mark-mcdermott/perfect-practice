@@ -4,12 +4,15 @@ import type { APIRoute } from 'astro';
 import { createHash } from 'node:crypto';
 import { signedInUser } from '../../../server/account';
 
-const jam = new Map([
-  ['funky-jam.mp4', {type:'video/mp4', size:20576737}],
-  ['funky-jam.mp3', {type:'audio/mpeg', size:3137965}],
+const recordings = new Map([
+  ['funky-jam.mp4', {type:'video/mp4', size:20576737, artist:'thiago-gomes', folder:'funky-jam'}],
+  ['funky-jam.mp3', {type:'audio/mpeg', size:3137965, artist:'thiago-gomes', folder:'funky-jam'}],
+  ['smooth-criminal-remix.mp4', {type:'video/mp4', size:31950075, artist:'haywyre', folder:'smooth-criminal-remix'}],
+  ['smooth-criminal-remix.mp3', {type:'audio/mpeg', size:9963146, artist:'haywyre', folder:'smooth-criminal-remix'}],
+  ['firewood.mp3', {type:'audio/mpeg', size:5548573, artist:'siskyou', folder:'firewood'}],
 ]);
 
-const jamPath = (file: string) => 'thiago-gomes/funky-jam/'+file;
+const recordingPath = (media: {artist:string; folder:string}, file:string) => [media.artist,media.folder,file].join('/');
 
 // Authorize a single private upload without proxying a large video through the app.
 export const POST: APIRoute = async ({request,params,url}) => {
@@ -17,9 +20,9 @@ export const POST: APIRoute = async ({request,params,url}) => {
   if (!user || !ADMIN_EMAIL || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
       request.headers.get('origin') !== url.origin) return new Response(null,{status:403});
   const file = params.file ?? '';
-  const media = jam.get(file);
+  const media = recordings.get(file);
   if (!media) return new Response(null,{status:404});
-  const scope = {pathname:jamPath(file),validUntil:Date.now()+300000,
+  const scope = {pathname:recordingPath(media,file),validUntil:Date.now()+300000,
     allowedContentTypes:[media.type],maximumSizeInBytes:media.size};
   const token = await issueSignedToken({...scope,operations:['put']});
   const upload = await presignUrl(token,{...scope,operation:'put',access:'private',allowOverwrite:false,addRandomSuffix:false});
@@ -51,10 +54,11 @@ export const GET: APIRoute = async ({ request, params, url }) => {
   const user = await signedInUser(request);
   if (!user || !ADMIN_EMAIL || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return new Response(null,{status:401,headers});
   const file = params.file ?? '';
-  const original = jam.get(file) ?? originals.get(file);
+  const media = recordings.get(file);
+  const original = media ?? originals.get(file);
   if (!original) return new Response(null,{status:404,headers});
-  const pathname = jam.has(file) ? jamPath(file) : 'samashi/ugly-sweater/'+file;
-  const filename = (jam.has(file) ? 'thiago-gomes-' : 'ugly-sweater-samashi-')+file;
+  const pathname = media ? recordingPath(media,file) : 'samashi/ugly-sweater/'+file;
+  const filename = (media ? media.artist+'-' : 'ugly-sweater-samashi-')+file;
   const size = original.size;
   const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/);
   const start = range && range[1] ? Number(range[1]) : range ? Math.max(0,size-Number(range[2])) : 0;

@@ -1,3 +1,4 @@
+import { HaywyrePlayer } from './HaywyrePlayer';
 import { useEffect, useState } from 'react';
 
 const storageKey = 'practice:smooth-criminal:v1';
@@ -31,7 +32,8 @@ export function CoverLog({id}:{id:string}) {
     save(rows.map((r,i)=>i===index?{...r,[field]:value}:r),index);
   }
   return <section className="card keys-lab cover-log">
-    <header><h3>Practice log</h3><a href="https://www.youtube.com/watch?v=vLXS0EGwCZg" target="_blank" rel="noreferrer">Watch Haywyre ↗</a></header>
+    <HaywyrePlayer/>
+    <header><h3>Practice log</h3><a href="https://www.youtube.com/watch?v=vLXS0EGwCZg" target="_blank" rel="noreferrer">Original on YouTube ↗</a></header>
     {row && <>
       <div className="keys-controls">
         <select aria-label="Saved passages" value={index} onChange={e=>save(rows,Number(e.target.value))}>

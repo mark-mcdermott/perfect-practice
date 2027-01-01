@@ -1,3 +1,4 @@
+import { HaywyrePlayer } from './HaywyrePlayer';
 import { FunkyJam } from './FunkyJam';
 import { Stopwatch } from './Stopwatch';
 import { practiceLog, duration, type ClockAction } from './practiceTime';
@@ -392,6 +393,19 @@ function App() {
       ) : view === 'Repertoire' ? (
         <section className="library-page">
           <h1>{view}</h1>
+          <article className="card" id="smooth-criminal-remix" style={{padding:24,marginBottom:20}}>
+            <small>Haywyre · 4:09 · 720p</small>
+            <h2>Smooth Criminal (Remix)</h2>
+            <HaywyrePlayer/>
+            <p>Download originals · <a href="/api/library/smooth-criminal-remix.mp4?download">MP4</a> · <a href="/api/library/smooth-criminal-remix.mp3?download">MP3</a></p>
+            <a className="quest-back" href="/side-quests?track=smooth-criminal">Practice with the Smooth Criminal lessons →</a>
+          </article>
+          <article className="card" id="firewood" style={{padding:24,marginBottom:20}}>
+            <small>Siskyou · 5:47</small>
+            <h2>Firewood (feat. Leo Goh)</h2>
+            <audio controls preload="none" aria-label="Siskyou — Firewood featuring Leo Goh" src="/api/library/firewood.mp3" style={{width:'100%'}}/>
+            <p><a href="/api/library/firewood.mp3?download">Download original MP3</a></p>
+          </article>
           <section className="card" id="funky-jam" style={{padding:24,marginBottom:20}}>
             <FunkyJam/>
             <p><a className="quest-back" href="/lesson?plan=funk-phatty">Practice with the Little Phatty lesson →</a></p>
