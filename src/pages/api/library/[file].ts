@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { signedInUser } from '../../../server/account';
 
 const recordings = new Map([
+  ['back-at-the-chicken-shack.mp3', {type:'audio/mpeg', size:19352599, artist:'jimmy-smith', folder:'back-at-the-chicken-shack'}],
   ['dreamer.mp3', {type:'audio/mpeg', size:8408431, artist:'supertramp', folder:'dreamer'}],
   ['riders-on-the-storm.mp3', {type:'audio/mpeg', size:17415358, artist:'the-doors', folder:'riders-on-the-storm'}],
   ['iambic-5-poetry.mp4', {type:'video/mp4', size:8114403, artist:'squarepusher', folder:'iambic-5-poetry'}],

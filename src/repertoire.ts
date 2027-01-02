@@ -20,6 +20,12 @@ export type Song = {
 
 export const songs: Song[] = [
   {
+    slug:'back-at-the-chicken-shack', title:'Back at the Chicken Shack', artist:'Jimmy Smith',
+    source:{platform:'YouTube',channel:'Jimmy Smith',url:'https://www.youtube.com/watch?v=3Q1GFRbeMMk'},
+    files:{mp3:'back-at-the-chicken-shack.mp3'},
+    links:[['Hammond B-3 and Leslie','/lesson?plan=keys-wheel']],
+  },
+  {
     slug:'funky-jam', title:'Deep House (moog & dx-7)', artist:'Thiago Gomes',
     source:{platform:'YouTube',channel:'Thiago Gomes',url:'https://www.youtube.com/watch?v=a57VrjEOBn4'},
     files:{mp4:'funky-jam.mp4',mp3:'funky-jam.mp3'},

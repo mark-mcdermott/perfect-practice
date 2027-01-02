@@ -103,6 +103,7 @@ export function KeysLab({id}:{id:string}){
     <small>Synthesized listening examples, not recordings of the original instruments. Quiz scores reset when you leave the lesson.</small>
     {choices.includes(0) && <div className="keys-recordings">
       <strong>On record</strong>
+      {choices.includes(4) && <a href="/repertoire/back-at-the-chicken-shack" target="_blank" rel="noreferrer">Hammond B-3 · Jimmy Smith — Back at the Chicken Shack ↗</a>}
       <a href="/repertoire/riders-on-the-storm" target="_blank" rel="noreferrer">Rhodes · The Doors — Riders on the Storm ↗</a>
       {choices.includes(1) && <a href="/repertoire/dreamer" target="_blank" rel="noreferrer">Wurlitzer · Supertramp — Dreamer ↗</a>}
     </div>}
