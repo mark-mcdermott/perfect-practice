@@ -102,6 +102,7 @@ export function SideQuests({ progress, trackId }: { progress: Progress[]; trackI
 }
 
 const patterns: Record<string, [string, number[]][]> = {
+  'tr08-build': [['BD · A', [1,9]], ['SD · A', [5,13]], ['BD · B', [1,9]], ['SD · B', [5,13,16]]],
   'tr08-two-parts': [['BD · 1', [1,9]], ['SD · 1', [5,13]], ['BD · 2', [1,9]], ['SD · 2', [5,13,16]]],
   'tr08-cues': [['Snare', [13,15,16]]],
   'beats-trap': [['Kick', [1,7,12]], ['Clap', [9]], ['Hat', [1,3,5,9,11,13,15]]],
@@ -125,7 +126,7 @@ export function StepReference({ id }: { id: string }) {
   const rows = patterns[id];
   if (!rows) return null;
   return <figure className="step-reference">
-    <figcaption>{id === 'tr08-two-parts' ? 'Parts 1 and 2 · local step numbers' : id === 'tr08-cues' ? 'Fill · snare pickup' : id === 'beats-phonk' ? 'Loose pocket vs. drift · compare pairs' : id === 'beats-trap' ? 'Half-time · before the roll' : id === 'drums-space' ? 'Compare the second kick' : id === 'drums-fill' ? 'Bar four' : 'One bar · 16 steps'}</figcaption>
+    <figcaption>{id === 'tr08-build' ? 'Variations A and B · listen for the extra snare on 16' : id === 'tr08-two-parts' ? 'Parts 1 and 2 · local step numbers' : id === 'tr08-cues' ? 'Fill · snare pickup' : id === 'beats-phonk' ? 'Loose pocket vs. drift · compare pairs' : id === 'beats-trap' ? 'Half-time · before the roll' : id === 'drums-space' ? 'Compare the second kick' : id === 'drums-fill' ? 'Bar four' : 'One bar · 16 steps'}</figcaption>
     <div aria-hidden="true"><span/>{Array.from({length:16}, (_,i) => <span key={i}>{i+1}</span>)}</div>
     {rows.map(([name, steps]) => <div key={name} aria-label={name + ' on steps ' + steps.join(', ')}>
       <strong>{name}</strong>{Array.from({length:16}, (_,i) => <i key={i} className={steps.includes(i+1) ? 'hit' : ''}/>)}

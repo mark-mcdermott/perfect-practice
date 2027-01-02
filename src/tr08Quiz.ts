@@ -4,6 +4,50 @@ const step = (n:number) => 'Press '+n;
 
 export const cards = [
   {
+    id:'bank', lesson:'tr08-build', title:'Find bank 2, rhythm 7',
+    prompt:'In Manual Play, select the bank and basic rhythm in a single hold, then release.',
+    steps:['Hold BANK/TEMPO/SHUFFLE',step(2),step(7),'Release BANK'], extras:[tap,'Turn FINE/VALUE'],
+    why:'Keep BANK down through both numbers. Releasing after only the bank leaves the previous pattern selected.',
+  },
+  {
+    id:'clear-a', lesson:'tr08-build', title:'Clear a spare A',
+    prompt:'Playback is stopped in the correct bank. Both variations of slot 7 are disposable. Follow the manual’s order to clear A.',
+    steps:['PATTERN CLEAR',step(7),'BASIC-VARIATION → A','Press CLEAR'], extras:[first,'BASIC-VARIATION → B'],
+    why:'Verify the slot before clearing. Both parts of A are erased. The shared lengths reset to 16 and 0.',
+  },
+  {
+    id:'write-a', lesson:'tr08-build', title:'Start writing A',
+    prompt:'A is selected and freshly cleared. Start the sequencer in the correct mode, then apply four steps per beat.',
+    steps:[first,start,'PRE-SCALE → 4 steps per beat','Press CLEAR'], extras:[second,'PATTERN CLEAR'],
+    why:'In running Pattern Write, tapping CLEAR applies the scale. Pattern Clear mode would erase the position.',
+  },
+  {
+    id:'beat-a', lesson:'tr08-build', title:'Build the A groove',
+    prompt:'On a blank 16-step A, put kicks on beats 1 and 3 and snares on 2 and 4. Enter kick first, then snare, each in ascending order.',
+    steps:['Select BD',step(1),step(9),'Select SD',step(5),step(13)], extras:[step(4),step(12)],
+    why:'At four steps per beat, the downbeats land on steps 1, 5, 9 and 13.',
+  },
+  {
+    id:'alternate', lesson:'tr08-build', title:'Give B a pickup',
+    prompt:'A has been copied to B. Writing is running in the first part with A selected. Choose the variation, select snare, add the last sixteenth, stop and set up alternating playback in Manual Play.',
+    steps:['BASIC-VARIATION → B','Select SD',step(16),start,'MANUAL PLAY','BASIC-VARIATION → AB'],
+    extras:[second,step(15)],
+    why:'Edit B alone. When you start again with AB, the extra snare plays every other bar.',
+  },
+  ...['L.dCy','nrN'].map((value,i)=>({
+    id:'kick-type-'+i, lesson:'tr08-build', title:i?'Restore the normal kick':'Switch to the long kick',
+    prompt:'From the main panel, change BD TYPE to '+(i?'Normal':'Long Decay')+' and leave the menu. Keep the front-panel decay knob fixed.',
+    steps:['Open MENU','VALUE → bd','Press TAP','VALUE → '+value,'Exit with MENU'],
+    extras:['VALUE → '+(i?'L.dCy':'nrN'),'VALUE → dECY',start],
+    why:'The bd item selects the kick type. TAP switches to editing the value. L.dCy gives the longer tail and nrN returns to Normal.',
+  })),
+  {
+    id:'copy-parts', lesson:'tr08-two-parts', title:'Repeat the first part',
+    prompt:'Part 2 is enabled but empty. How does the manual have you reproduce the first part there?',
+    steps:['Select 2ND PART and re-enter the hits'], extras:['Use A-b','Hold TAP and press 2','Switch BASIC-VARIATION to AB'],
+    why:'The manual documents copying patterns and variations. It gives no direct part-copy command. Write each instrument again using local step numbers.',
+  },
+  {
     id:'copy', lesson:'tr08-copy', title:'Copy 3 into 7',
     prompt:'Playback is stopped in Pattern Write. Slot 7 is disposable. Copy slot 3 into it and finish with TAP released.',
     steps:[step(7),tap,step(3),start,release], extras:[clear],
