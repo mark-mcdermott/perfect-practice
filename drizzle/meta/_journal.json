@@ -2,6 +2,7 @@
   "version": "7",
   "dialect": "postgresql",
   "entries": [
-    { "idx": 0, "version": "7", "when": 1798502400000, "tag": "0000_perfect_practice", "breakpoints": true }
+    { "idx": 0, "version": "7", "when": 1798502400000, "tag": "0000_perfect_practice", "breakpoints": true },
+    { "idx": 1, "version": "7", "when": 1798848000000, "tag": "0001_quiz_review", "breakpoints": true }
   ]
 }

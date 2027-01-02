@@ -1,3 +1,4 @@
+import { Recall } from './Recall';
 import { SampleStudy } from './SampleStudy';
 import { SweaterStudy } from './SweaterStudy';
 import { BassLab } from './BassLab';
@@ -74,6 +75,7 @@ export function SideQuests({ progress, trackId }: { progress: Progress[]; trackI
     {track.id==='synthesis' && <a className="quest-back" href="/lesson?plan=fx-chorus">Hear how chorus works →</a>}
     {track.id==='smooth-criminal' && <a className="quest-back" href="/lesson?plan=fx-compression">Learn compression before sidechaining →</a>}
     {track.id === 'drums' && <p><a className="quest-back" href="/sheet-music/ugly-sweater-samashi-drums">Ugly Sweater · Full drum score →</a></p>}
+    {track.id === 'tr-08' && <Recall/>}
     {track.phases.map((phase, i) => {
       const items = track.lessons.filter(l => l.phase === i + 1);
       return <section className="course-phase" key={phase}>

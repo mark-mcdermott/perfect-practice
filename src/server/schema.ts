@@ -33,3 +33,10 @@ export const lessonProgress = pgTable('lesson_progress', {
   lessonId: text('lesson_id').notNull(), checked: jsonb('checked').$type<number[]>().notNull().default([]),
   completedAt: moment('completed_at'), updatedAt: moment('updated_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('lesson_progress_user_lesson_idx').on(t.userId, t.lessonId)]);
+
+export const quizReview = pgTable('quiz_review', {
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  cardId: text('card_id').notNull(),
+  stage: integer('stage').notNull(),
+  due: moment('due').notNull(),
+}, t => [uniqueIndex('quiz_review_user_card_idx').on(t.userId,t.cardId)]);

@@ -1,3 +1,4 @@
+import { Recall } from './Recall';
 import { Repertoire } from './Repertoire';
 import { Stopwatch } from './Stopwatch';
 import { practiceLog, duration, type ClockAction } from './practiceTime';
@@ -431,6 +432,7 @@ function App() {
       ) : <>
       {!isLesson && <header className="hero"><div className="hero-piano" aria-hidden="true"><div className="hero-keys"/></div><div className="hero-copy"><span className="eyebrow pill">Jazz, Funk, Beatmaking, Theory &amp; Synthesis Curriculum</span><h1>A little time at the keys.</h1><p>Build the habit. Hear the progress.</p></div><button className="week-pill" onClick={() => navigate('Progress')}><span>▦</span> This Week</button></header>}
       <div className={quest ? 'dashboard today quest-practice' : isLesson ? 'dashboard today' : 'dashboard'}><section className="lesson-column">
+        {!isLesson && <Recall reminder/>}
         {!isLesson && !data.progress.some(p => p.lessonId === 'sample-sweater' && p.completedAt) &&
           <a className="card quest-card" style={{gridTemplateColumns:"1fr auto", marginBottom:16}} href="/lesson?plan=sample-sweater">
             <div><small>Optional side quest · Sampling · 15 min</small><h2>Rebuild the piano loop in Ugly Sweater</h2>
@@ -493,6 +495,7 @@ function App() {
           {isLesson && timerPanel}
         </div>
         {!activeLesson && (isLesson || expanded) && <div className="overview-card"><h3>{quest || (isLesson && offset !== 0) ? 'Lesson focus' : 'Today’s focus'} · {lesson.duration} minutes</h3><p>{lesson.notes}</p>{!isLesson && <PracticeSchedule lessonId={lesson.id} onSelect={openSection} />}</div>}
+        {quest?.id === 'tr-08' && <a className="quest-back" href="/side-quests?track=tr-08#recall">TR-08 recall quiz →</a>}
         {quest && <StepReference id={lesson.id} />}
         <section className="checklist card" aria-label="Lesson checklist">{!activeLesson && <div className="checklist-head"><h2>Lesson Checklist</h2><span><i className="tiny-check">✓</i> Mark complete to earn progress</span></div>}<ul>{lesson.steps.map((step, index) => activeLesson && !indices.includes(index) ? null : <li key={step}><button className={`check-circle ${checked.includes(index) ? 'checked' : ''}`} aria-label={`${checked.includes(index) ? 'Unmark' : 'Mark'} ${step}`} disabled={saving} onClick={() => void toggleStep(index)}>{checked.includes(index) ? '✓' : ''}</button><button className={`step-text ${checked.includes(index) ? 'step-done' : ''}`} disabled={saving} onClick={() => void toggleStep(index)}>{step}</button>
           {!activeLesson && lesson.id === 'keyboard-geography' && index === 6 && <AutumnLeavesLink />}
