@@ -27,6 +27,12 @@ export const songs: Song[] = [
     links:[['Little Phatty lesson','/lesson?plan=funk-phatty']],
   },
   {
+    slug:'dreamer', title:'Dreamer', artist:'Supertramp',
+    source:{platform:'YouTube',channel:'Supertramp',url:'https://www.youtube.com/watch?v=7fdAFmtq-o8'},
+    files:{mp3:'dreamer.mp3'},
+    links:[['Rhodes or Wurli?','/lesson?plan=keys-tines']],
+  },
+  {
     slug:'firewood', title:'Firewood', artist:'SISKIYOU',
     source:{platform:'SoundCloud',channel:'SISKIYOU',url:'https://soundcloud.com/siskiyousound/firewood-ft-leo-goh'},
     files:{mp3:'firewood.mp3'}, links:[],
@@ -40,6 +46,12 @@ export const songs: Song[] = [
     slug:'resistance-spor-remix', title:'Resistance (Spor Remix)', artist:'Muse',
     source:{platform:'YouTube',channel:'Stanislav Maevsky',url:'https://www.youtube.com/watch?v=5NP1kSeEhaY'},
     files:{mp4:'resistance-spor-remix.mp4',mp3:'resistance-spor-remix.mp3'}, links:[],
+  },
+  {
+    slug:'riders-on-the-storm', title:'Riders on the Storm', artist:'The Doors',
+    source:{platform:'YouTube',channel:'The Doors',url:'https://www.youtube.com/watch?v=7G2-FPlvY58'},
+    files:{mp3:'riders-on-the-storm.mp3'},
+    links:[['Rhodes or Wurli?','/lesson?plan=keys-tines']],
   },
   {
     slug:'saga-of-harrison-crabfeathers', title:'Saga Of Harrison Crabfeathers', artist:'Dave Anderson Trio',

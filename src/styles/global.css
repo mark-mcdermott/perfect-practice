@@ -548,3 +548,5 @@
 .entry-audio input { max-width: 100%; }
 .entry-audio small { display: block; margin-top: 8px; }
 @media(max-width: 600px) { .entry-audio { padding: 0 16px 16px; } }
+.keys-recordings { display:grid; gap:8px; border-top:1px solid var(--line); margin-top:16px; padding-top:16px }
+.keys-recordings a { color:var(--wine); text-underline-offset:3px; width:fit-content }

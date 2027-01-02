@@ -101,5 +101,10 @@ export function KeysLab({id}:{id:string}){
       {guessing && <button onClick={()=>setAnswer(null)}>Back to references</button>}
     </div>
     <small>Synthesized listening examples, not recordings of the original instruments. Quiz scores reset when you leave the lesson.</small>
+    {choices.includes(0) && <div className="keys-recordings">
+      <strong>On record</strong>
+      <a href="/repertoire/riders-on-the-storm" target="_blank" rel="noreferrer">Rhodes · The Doors — Riders on the Storm ↗</a>
+      {choices.includes(1) && <a href="/repertoire/dreamer" target="_blank" rel="noreferrer">Wurlitzer · Supertramp — Dreamer ↗</a>}
+    </div>}
   </section>;
 }
